@@ -264,6 +264,75 @@
     });
   }
 
+  /* ---------- works with: a row can be dragged (mouse or finger) or moved with a laptop's two-finger swipe, and goes
+     on by itself after. Its CSS animation keeps running off the main thread; a drag only moves the animation's clock,
+     so nothing jumps when it lets go ---------- */
+  if (!calm) $$('[data-mq]').forEach(mq => {
+    const track = $('.mq__track', mq), list = $('.mq__list', mq);
+    if (!track || !list || !track.getAnimations) return;
+    const rev = getComputedStyle(track).animationDirection === 'reverse';
+    const move = dx => { // dx: px to the right
+      const a = track.getAnimations().find(x => x.animationName === 'mq'), w = list.offsetWidth;
+      if (!a || !w || !dx) return;
+      const D = a.effect.getComputedTiming().duration;
+      const t = (a.currentTime || 0) + (rev ? dx : -dx) / w * D; // one run = one list wide
+      a.currentTime = ((t % D) + D) % D + 4 * D; // never before its start (that would jump)
+    };
+    let id = null, x0 = 0, lx = 0, moved = false, coast = 0, hist = [];
+    const stop = () => { cancelAnimationFrame(coast); coast = 0; mq.classList.remove('is-coast'); };
+    mq.addEventListener('pointerdown', e => {
+      if (e.button || id !== null) return;
+      stop(); id = e.pointerId; x0 = lx = e.clientX; moved = false; hist = [[e.timeStamp, e.clientX]];
+    });
+    mq.addEventListener('pointermove', e => {
+      if (e.pointerId !== id) return;
+      if (!moved) {
+        if (Math.abs(e.clientX - x0) < 6) return;
+        moved = true; mq.classList.add('is-drag');
+        try { mq.setPointerCapture(id); } catch (_) { /* gone */ }
+      }
+      move(e.clientX - lx); lx = e.clientX;
+      hist.push([e.timeStamp, e.clientX]); // the last 100 ms give the speed of the throw
+      while (hist.length > 2 && e.timeStamp - hist[0][0] > 100) hist.shift();
+    });
+    const end = e => {
+      if (e.pointerId !== id) return;
+      id = null;
+      if (!moved) return;
+      mq.classList.remove('is-drag');
+      const a = hist[0], z = hist[hist.length - 1];
+      if (e.timeStamp - z[0] > 80) return; // held still before letting go: no glide
+      const v = Math.max(-1.2, Math.min(1.2, (z[1] - a[1]) / Math.max(16, z[0] - a[0]))); // px per ms, capped
+      let s = v * 16.7, prev = performance.now(); // it glides on a little, then goes on by itself
+      if (Math.abs(s) < .5) return;
+      mq.classList.add('is-coast');
+      const step = now => {
+        const k = Math.min(3, (now - prev) / 16.7); prev = now;
+        s *= Math.pow(.92, k); move(s * k);
+        if (Math.abs(s) > .3) coast = requestAnimationFrame(step); else stop();
+      };
+      coast = requestAnimationFrame(step);
+    };
+    ['pointerup', 'pointercancel'].forEach(t => mq.addEventListener(t, end));
+    // the click that ends a drag does not open the pill's page
+    mq.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    mq.addEventListener('dragstart', e => e.preventDefault());
+    // two fingers sideways on a laptop's pad (or Shift + wheel) move the row; up and down still scroll the page
+    mq.addEventListener('wheel', e => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault(); stop();
+      move(-e.deltaX * (e.deltaMode === 1 ? 16 : 1));
+    }, { passive: false });
+    // the keyboard: a pill that takes focus comes into view
+    mq.addEventListener('focusin', e => {
+      const a = e.target.closest('.lg'); if (!a) return;
+      mq.scrollLeft = 0;
+      const r = a.getBoundingClientRect(), q = mq.getBoundingClientRect(), pad = q.width * .08;
+      if (r.left < q.left + pad) move(q.left + pad - r.left);
+      else if (r.right > q.right - pad) move(q.right - pad - r.right);
+    });
+  });
+
   /* ---------- the 0% rolls down as soon as its card comes up (not once the page rests) and quickly, so a fast scroll
      still sees it ---------- */
   const sales = $('.stk__c--sales');

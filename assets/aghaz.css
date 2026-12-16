@@ -292,6 +292,12 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
 .works__t{text-align:center;font:600 15px/1.3 var(--f);color:var(--navy-900);margin-bottom:14px;padding-inline:var(--pad)}
 .mq{overflow:hidden;padding-block:8px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
 .mq+.mq{margin-top:2px}
+/* a row can be dragged (mouse or finger) or moved with a laptop's two-finger swipe; it goes on by itself after */
+.js .mq{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.mq .lg,.mq img{-webkit-user-drag:none}
+.mq img{pointer-events:none}
+@media (hover:hover) and (pointer:fine){.js .mq,.js .mq .lg{cursor:grab}.js .mq.is-drag,.js .mq.is-drag .lg{cursor:grabbing}}
+.mq.is-drag .mq__track,.mq.is-coast .mq__track{animation-play-state:paused!important}
 .mq__track{display:flex;width:max-content}
 .mq__list{display:flex;flex:none;gap:12px;padding-right:12px}
 .lg{display:flex;align-items:center;gap:12px;padding:8px 20px 8px 8px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px rgba(11,23,48,.06),0 6px 16px -10px rgba(11,23,48,.22);white-space:nowrap;transition:transform .45s var(--m-out),box-shadow .3s}
@@ -322,15 +328,16 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
   .lg__t small{font-size:11.5px}
 }
 
-/* ---------- 2b. the film: a small circle that opens to the full frame as you scroll. On wide screens the circle
-   rides up to the middle of the screen, holds there while the section above leaves, and then opens while the section
-   holds still (a stage); on phones it opens in place. It plays muted while on screen, with its own pause button (a
+/* ---------- 2b. the film: a navy screen comes up the page with the film in a small circle in its middle; the circle
+   opens to the full screen as you scroll. On wide screens the section holds still (a stage) while it opens; on phones
+   it opens in place. It plays muted while on screen, with its own pause button (a
    placeholder film until Aghaz's own) ---------- */
 /* the same white space (--sec) above and below the frame as between every other section; the feature tour's
    round corners sit over the last --r-xl of it */
 .film{--r0:15vmin;background:#fff;padding-bottom:calc(var(--sec) + var(--r-xl));margin-bottom:calc(-1 * var(--r-xl))}
 .film__pin{padding:var(--fi) var(--fi) 0}
 .film__frame{position:relative;width:100%;aspect-ratio:16/9;max-height:calc(100svh - 2 * var(--fi));border-radius:var(--r-xl);overflow:hidden;background:var(--navy-900)}
+.film__lens{position:absolute;inset:0} /* the circle: the film and its controls; the navy screen around it stays */
 @media (prefers-reduced-motion:no-preference) and (min-width:900px) and (min-aspect-ratio:4/3){
   /* the stage: two screens tall; the frame holds still for the second one */
   .js .film{--r0:22vmin;padding-bottom:calc(var(--sec) - var(--fi) + var(--r-xl))}
@@ -383,14 +390,15 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
    opening as the animations below. --g = how far the opening is; 75% of a circle's size reaches the frame's corners */
 @media (prefers-reduced-motion:no-preference){
   .js .film__scene{--g:clamp(0,var(--p,0) / .45,1)}
-  .js .film__frame{clip-path:circle(calc(var(--r0) + (75% - var(--r0)) * var(--g)) at 50% 50%)}
+  .js .film__lens{clip-path:circle(calc(var(--r0) + (75% - var(--r0)) * var(--g)) at 50% 50%)}
   .js .film__vid{transform:scale(calc(1.3 - .3 * var(--g)))}
   .js .film__ui{opacity:clamp(0,(var(--g) - .85) / .15,1)}
 }
 @media (prefers-reduced-motion:no-preference) and (min-width:900px) and (min-aspect-ratio:4/3){
-  /* the pass is 3 screens; the opening ends 1.75 in. --b: the circle moves to the middle; --c: it opens */
-  .js .film__scene{--g:clamp(0,var(--p,0) / .5833,1);--b:clamp(0,(var(--g) - .424) / .147,1);--c:clamp(0,(var(--g) - .571) / .429,1)}
-  .js .film__frame{clip-path:circle(calc(var(--r0) * (1 + .2 * var(--b)) + (75% - 1.2 * var(--r0)) * var(--c)) at 50% calc(var(--r0) + (50% - var(--r0)) * var(--b)))}
+  /* the pass is 3 screens; the opening ends 1.75 in. The circle grows a little on the way up; --c: it opens once the
+     section holds */
+  .js .film__scene{--g:clamp(0,var(--p,0) / .5833,1);--c:clamp(0,(var(--g) - .571) / .429,1)}
+  .js .film__lens{clip-path:circle(calc(var(--r0) * (.85 + .15 * clamp(0,var(--g) / .571,1)) + (75% - var(--r0)) * var(--c)) at 50% 50%)}
 }
 
 /* ---------- 3. features: one bento of live demos on the navy stage (every card plays its feature) ---------- */
@@ -870,7 +878,7 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
 .ent{display:flex;align-items:center;justify-content:space-between;gap:20px 32px;flex-wrap:wrap;margin-top:18px;padding:28px 32px;border-radius:24px;background:var(--navy-900);color:#fff}
 .ent h3{font:700 22px/1.2 var(--f);letter-spacing:-.02em}
 .ent p{margin-top:6px;font:400 15.5px/1.5 var(--f);color:rgba(255,255,255,.76)}
-.price__note{margin-top:22px;font:400 14px/1.6 var(--f);color:var(--muted);max-width:96ch}
+.price__note{margin-top:22px;font:400 14px/1.6 var(--f);color:var(--muted)}
 .price__note .more{padding:0;margin-left:4px;font-size:14px}
 .price__note .more::after{bottom:-2px}
 @media (prefers-reduced-motion:no-preference){
@@ -907,24 +915,26 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
 .dev__txt{display:grid;gap:18px;justify-items:start}
 .dev__list{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 14px;width:100%;max-width:460px;margin-top:4px}
 .dev__list>li{display:grid;grid-column:1/-1;grid-template-columns:subgrid}
-.dv{position:relative;display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;gap:14px;width:100%;padding:12px 16px 12px 12px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);text-align:left;overflow:hidden;transition:box-shadow .3s,transform .45s var(--m-out)}
-.dv:hover{box-shadow:inset 0 0 0 1px #c6cede}
-.dv[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--navy-600),0 18px 36px -24px rgba(11,23,48,.45)}
+.dv{position:relative;display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;gap:14px;width:100%;padding:12px 16px 12px 12px;border-radius:16px;background:var(--brown-50);text-align:left;overflow:hidden;transition:background-color .35s,box-shadow .35s,transform .45s var(--m-out)}
+.dv:hover{background:#efe5da}
+.dv[aria-pressed=true]{background:var(--navy-900);box-shadow:0 22px 40px -24px rgba(11,23,48,.6)}
 .dv:active{transform:scale(.985)}
 .dv__ico{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:13px;transition:background-color .35s,color .35s}
 .dv__ico .ico{width:20px;height:20px}
-.dv--api .dv__ico{background:var(--blue-50);color:var(--blue)}
-.dv--cli .dv__ico{background:var(--navy-50);color:var(--navy-600)}
-.dv--mcp .dv__ico{background:var(--brown-50);color:var(--brown-500)}
-.dv[aria-pressed=true] .dv__ico{background:var(--navy-900);color:#fff}
+.dv__ico{background:#fff;color:var(--navy-600);box-shadow:0 6px 14px -10px rgba(11,23,48,.4)}
+.dv[aria-pressed=true] .dv__ico{background:var(--brown-300);color:var(--navy-900);box-shadow:none}
 .dv__t{display:contents;gap:6px 10px}
 .dv .tag{margin:0;text-align:center}
-.dv b{font:600 16px/1.2 var(--f);color:var(--navy-900)}
+.dv b{font:600 16px/1.2 var(--f);color:var(--navy-900);transition:color .35s}
+.dv[aria-pressed=true] b{color:#fff}
+.dv .tag{background:#fff;color:var(--brown-500);transition:background-color .35s,color .35s}
+.dv .tag--paid{color:var(--navy-600)}
+.dv[aria-pressed=true] .tag{background:rgba(255,255,255,.1);color:var(--brown-200)}
 .tag{margin-left:auto;padding:6px 10px;border-radius:999px;font:600 12px/1 var(--f);white-space:nowrap}
 .tag--paid{background:var(--blue-50);color:#1d55b8}
 .tag--early{background:var(--amber-50);color:var(--amber)}
-.dv__bar{position:absolute;left:12px;right:12px;bottom:5px;height:3px;border-radius:3px;overflow:hidden;background:var(--navy-50);opacity:0;transition:opacity .3s}
-.dv__bar::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--navy-600);transform:scaleX(0);transform-origin:left}
+.dv__bar{position:absolute;left:12px;right:12px;bottom:5px;height:3px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.12);opacity:0;transition:opacity .3s}
+.dv__bar::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--brown-300);transform:scaleX(0);transform-origin:left}
 @media (prefers-reduced-motion:no-preference){
   .dev__list.is-auto .dv[aria-pressed=true] .dv__bar{opacity:1}
   .dev__list.is-auto .dv[aria-pressed=true] .dv__bar::after{animation:dv-bar var(--dwell,7s) linear forwards}
@@ -1072,10 +1082,12 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
 .ftr__logo{display:inline-flex;padding:6px;margin:-6px;border-radius:10px;color:#fff}
 .ftr__logo .logo{width:clamp(118px,9vw,138px)}
 .ftr__say{max-width:22ch;font:500 15.5px/1.45 var(--f);color:rgba(255,255,255,.74)}
-.social{display:flex;gap:8px;margin-top:4px}
-.social a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:#fff;transition:background-color .25s,color .25s,box-shadow .25s,transform .45s var(--m-out)}
-.social a:hover{background:#fff;color:var(--navy-900);box-shadow:inset 0 0 0 1px #fff;transform:translate3d(0,-3px,0)}
-.social .ico{width:18px;height:18px}
+.social{display:flex;gap:10px;margin-top:6px}
+.social a{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--c,var(--navy-800));color:#fff;box-shadow:0 10px 22px -12px var(--c,#000);transition:transform .45s var(--m-spring),box-shadow .3s,filter .2s}
+.soc--fb{--c:#1877f2}
+.soc--ig{--c:#e1306c}
+.social a:hover{transform:translate3d(0,-3px,0) rotate(-6deg);box-shadow:0 16px 28px -12px var(--c,#000);filter:brightness(1.08)}
+.social .ico{width:20px;height:20px}
 .ftr__cols{display:grid;grid-template-columns:repeat(4,minmax(0,.8fr)) minmax(0,1.4fr);gap:24px}
 .fcol summary{display:block;list-style:none;margin-bottom:16px;font:600 14.5px/1.2 var(--f);color:#fff;cursor:default}
 .fcol summary::-webkit-details-marker{display:none}
@@ -1231,7 +1243,7 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
     .js .hero__top{animation:top-lift linear both;animation-timeline:--scene;animation-range:exit-crossing 0% exit-crossing 30%}
     .js .hero__ph--l{animation:ph-in 1.2s var(--m-out) .8s backwards,ph-l linear both;animation-timeline:auto,--scene;animation-range:normal,exit-crossing 0% exit-crossing 60%}
     .js .hero__ph--r{animation:ph-in 1.2s var(--m-out) .8s backwards,ph-r linear both;animation-timeline:auto,--scene;animation-range:normal,exit-crossing 0% exit-crossing 60%}
-    .js :is(.film__frame,.film__vid,.film__ui){animation:film-iris-s linear both;animation-timeline:--scene;animation-range:entry 0% cover 45%}
+    .js :is(.film__lens,.film__vid,.film__ui){animation:film-iris-s linear both;animation-timeline:--scene;animation-range:entry 0% cover 45%}
     .js .film__vid{animation-name:film-zoom}
     .js .film__ui{animation-name:film-ui}
   }
@@ -1254,12 +1266,12 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
    the screen's middle) and holds there until the frame holds still (57.1%), then opens */
 @supports (view-timeline:--scene block) and (animation-range:exit-crossing 0% exit-crossing 100%){
   @media (prefers-reduced-motion:no-preference) and (min-width:900px) and (min-aspect-ratio:4/3){
-    .js :is(.film__frame,.film__vid,.film__ui){animation-range:entry 0% contain 75%}
-    .js .film__frame{animation-name:film-iris}
+    .js :is(.film__lens,.film__vid,.film__ui){animation-range:entry 0% contain 75%}
+    .js .film__lens{animation-name:film-iris}
   }
 }
 @keyframes film-iris-s{from{clip-path:circle(var(--r0) at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
-@keyframes film-iris{0%,42.4%{clip-path:circle(var(--r0) at 50% var(--r0))}57.1%{clip-path:circle(calc(1.2 * var(--r0)) at 50% 50%)}100%{clip-path:circle(75% at 50% 50%)}}
+@keyframes film-iris{0%{clip-path:circle(calc(.85 * var(--r0)) at 50% 50%)}57.1%{clip-path:circle(var(--r0) at 50% 50%)}100%{clip-path:circle(75% at 50% 50%)}}
 @keyframes film-zoom{from{transform:scale(1.3)}to{transform:none}}
 @keyframes film-ui{0%,85%{opacity:0}to{opacity:1}}
 @keyframes dash-flat{from{transform:rotateX(var(--tilt)) scale(.92)}to{transform:rotateX(0deg) scale(1)}}

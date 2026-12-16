@@ -67,7 +67,7 @@ th .ptw,.l4-l .ptw{display:flex;width:max-content}
 .pl-corner{border-bottom:1px solid var(--line)}
 /* the row of the chosen period's saving lights up */
 .pl :is([data-k]>*,[data-k]){transition:background-color .35s}
-.pl[data-pd=m] [data-k=save-m]>*,.pl[data-pd=h] [data-k=save-h]>*,.pl[data-pd=y] [data-k=save-y]>*{background:var(--amber-50)}
+.pl:not(.pl--4)[data-pd=m] [data-k=save-m]>*,.pl:not(.pl--4)[data-pd=h] [data-k=save-h]>*,.pl:not(.pl--4)[data-pd=y] [data-k=save-y]>*{background:var(--amber-50)}
 .pl[data-pd=m] li[data-k=save-m],.pl[data-pd=h] li[data-k=save-h],.pl[data-pd=y] li[data-k=save-y]{background:var(--amber-50)}
 .pl-ent{margin-top:22px}
 
@@ -236,11 +236,11 @@ th .ptw,.l4-l .ptw{display:flex;width:max-content}
 /* ---------- 4. light stage: tall package cards, every row lines up across them; Growth is the navy card. While you
    read down, a bar under the header keeps the names, prices and buttons. Phones and tablets (under 1280): package tabs
    that stay at the top, the cards in a swipe row, the chosen package's column, its price and button at the bottom ---------- */
-.pl--4{background:#fff;padding:0 clamp(10px,1.2vw,20px)}
-.l4-stage{border-radius:var(--r-xl);background:var(--brown-50);padding-block:var(--sec)}
+.pl--4{background:var(--brown-50)}
+.l4-stage{padding-block:var(--sec)}
 .l4{position:relative}
 .l4-sc{padding-top:12px}
-.l4-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) repeat(5,minmax(0,1fr));grid-template-rows:repeat(var(--rows),auto);column-gap:10px}
+.l4-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.5fr) repeat(5,minmax(0,1fr));grid-template-rows:repeat(var(--rows),auto);column-gap:10px}
 .l4-r{display:contents}
 .l4-x{position:relative;z-index:1;grid-row:var(--r);display:flex;align-items:center;min-height:48px;padding:11px 14px;transition:background-color .2s}
 .l4-l,.l4-g,.l4-corner{grid-column:1}
@@ -259,8 +259,20 @@ th .ptw,.l4-l .ptw{display:flex;width:max-content}
 .l4-v{justify-content:center;text-align:center;font:500 14px/1.35 var(--f);color:#2a313d;border-bottom:1px solid var(--line)}
 .l4-v[data-c="2"]{color:#fff;border-bottom-color:rgba(255,255,255,.09)}
 .l4-r:last-child>.l4-x{border-bottom:0}
-.l4-g{padding-top:30px;padding-bottom:8px;font:700 12px/1.2 var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--brown-500)}
-.l4-r.is-major .l4-l{font-weight:600;color:var(--navy-900);box-shadow:inset 3px 0 0 var(--navy-600)}
+/* each group's title: its own icon on a navy tile, then the name */
+.l4-g{gap:12px;padding-top:34px;padding-bottom:12px;font:700 17px/1.2 var(--f);letter-spacing:-.01em;color:var(--navy-900)}
+.l4-gi{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:11px;background:var(--navy-900);color:var(--brown-200);box-shadow:0 8px 16px -10px rgba(11,23,48,.55)}
+.l4-gi .ico{width:19px;height:19px}
+.l4-r.is-major .l4-l{font-weight:600;color:var(--navy-900)}
+.nw{white-space:nowrap}
+/* WhatsApp automation: the arrow at the right opens its ways; the whole label cell is the button */
+.l4-l--ways{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
+.l4-ways{display:grid;place-items:center;width:30px;height:30px;flex:none;margin:-4px -6px -4px 0;border-radius:50%;color:var(--navy-600);transition:background-color .2s,color .2s}
+.l4-ways::after{content:"";position:absolute;inset:0}
+.l4-ways .ico{width:18px;height:18px;transition:transform .4s var(--m-out)}
+.l4-ways[aria-expanded=true] .ico{transform:rotate(180deg)}
+.l4-l--ways:hover .l4-ways,.l4-ways:focus-visible{background:var(--navy-50);color:var(--navy-900)}
+.l4-l--ways .pti{position:relative;z-index:1}
 .l4-r.is-sub .l4-l{padding-left:30px;color:#3b4453}
 .l4-r.is-deep .l4-l{padding-left:46px}
 @media (hover:hover){
@@ -268,7 +280,6 @@ th .ptw,.l4-l .ptw{display:flex;width:max-content}
   .l4-r:not(.l4-r--h):not(.l4-r--g):hover>.l4-v[data-c="2"]{background:rgba(255,255,255,.07)}
 }
 .pl--4 .l4-v[data-c="2"] .no{background:rgba(255,255,255,.1);color:rgba(255,255,255,.5)}
-.pl--4[data-pd=m] [data-k=save-m]>.l4-v[data-c="2"],.pl--4[data-pd=h] [data-k=save-h]>.l4-v[data-c="2"],.pl--4[data-pd=y] [data-k=save-y]>.l4-v[data-c="2"]{background:rgba(189,152,120,.22);color:var(--brown-200)}
 
 /* the bar under the header (wide screens): the same columns as the grid */
 .l4-mini,.l4-tabs,.l4-cards,.l4-buy{display:none}
@@ -285,7 +296,7 @@ th .ptw,.l4-l .ptw{display:flex;width:max-content}
 .l4-mini__go{width:100%;min-height:34px;padding:0 10px;font-size:13px;white-space:nowrap}
 @media (min-width:1280px){
   .l4-mini{position:sticky;top:calc(var(--hdr-h) + 8px);z-index:6;display:block;height:0}
-  .l4-mini__in{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(5,minmax(0,1fr));column-gap:10px;margin-inline:-8px;padding:8px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px var(--line-sand),0 22px 44px -26px rgba(11,23,48,.4);opacity:0;visibility:hidden;transform:translate3d(0,-12px,0);transition:opacity .25s,transform .45s var(--m-out),visibility 0s .45s}
+  .l4-mini__in{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(5,minmax(0,1fr));column-gap:10px;margin-inline:-8px;padding:8px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px var(--line-sand),0 22px 44px -26px rgba(11,23,48,.4);opacity:0;visibility:hidden;transform:translate3d(0,-12px,0);transition:opacity .25s,transform .45s var(--m-out),visibility 0s .45s}
   .l4.is-mini .l4-mini__in{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .45s var(--m-out)}
 }
 @media (min-width:1280px) and (max-width:1399.98px){.l4-mini__l .seg{display:none}.l4-mini__t{display:block}}
@@ -318,10 +329,8 @@ th .ptw,.l4-l .ptw{display:flex;width:max-content}
   .l4-grid .l4-v{display:none;grid-column:2;justify-content:flex-end;padding-inline:10px 2px;text-align:right;font-weight:600;color:var(--navy-900);border-bottom-color:var(--line-sand)}
   .l4[data-show="0"] .l4-v[data-c="0"],.l4[data-show="1"] .l4-v[data-c="1"],.l4[data-show="2"] .l4-v[data-c="2"],.l4[data-show="3"] .l4-v[data-c="3"],.l4[data-show="4"] .l4-v[data-c="4"]{display:flex}
   .pl--4 .l4-v[data-c="2"] .no{background:#f1f2f5;color:#7a8394}
-  .pl--4[data-pd=m] [data-k=save-m]>.l4-v[data-c="2"],.pl--4[data-pd=h] [data-k=save-h]>.l4-v[data-c="2"],.pl--4[data-pd=y] [data-k=save-y]>.l4-v[data-c="2"]{background:var(--amber-50);color:var(--navy-900)}
   .l4-g{grid-column:1/-1;padding-inline:2px}
   .l4-l{padding-inline:2px 10px}
-  .l4-r.is-major .l4-l{padding-left:12px}
   .l4-r.is-sub .l4-l{padding-left:18px}
   .l4-r.is-deep .l4-l{padding-left:30px}
   /* the chosen package's price and button stay at the bottom while you read (the Create store bar steps aside) */
