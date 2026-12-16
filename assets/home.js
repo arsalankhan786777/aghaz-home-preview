@@ -543,7 +543,7 @@
   }
 
   /* ---------- phones: a slim Create store bar once the hero's button has gone; away near the close and footer ---------- */
-  const bar = $('[data-ctabar]'), heroCta = $('.hero__cta');
+  const bar = $('[data-ctabar]'), heroCta = $('.hero__cta') || $('[data-cta-top]');
   if (bar && heroCta && IO) {
     let past = false;
     const near = new Set();
