@@ -81,7 +81,6 @@ main>section{position:relative;overflow-x:clip}
 .hdr__in::before{content:"";position:absolute;z-index:-1;inset:9px calc(var(--pad) - 14px);border-radius:999px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 0 0 1px rgba(11,23,48,.07),0 12px 32px -12px rgba(11,23,48,.28);opacity:0;transform:scale(.98,.8);transition:opacity .35s,transform .6s var(--m-out)}
 .hdr.is-stuck{color:var(--navy-900);--ring:var(--blue)}
 .hdr.is-stuck .hdr__in::before{opacity:1;transform:none}
-.hdr.is-hidden{transform:translate3d(0,-115%,0)}
 .hdr__logo{display:flex;align-items:center;height:44px;padding-inline:6px;margin-left:-6px;border-radius:10px}
 .logo{display:block;width:112px;aspect-ratio:1600/480;background:currentColor;-webkit-mask:url(img/aghaz-logo.svg) center/contain no-repeat;mask:url(img/aghaz-logo.svg) center/contain no-repeat}
 .hdr__nav{display:flex;gap:2px;margin-left:10px}
@@ -110,26 +109,37 @@ main>section{position:relative;overflow-x:clip}
 .menu__end{display:grid;gap:12px}
 .menu__end .btn{width:100%}
 
-/* ---------- reveals: blocks fade up, headline words rise out of their masks ---------- */
+/* ---------- reveals: nothing waits hidden (fades that waited for a timer left blank sections on fast phone flicks).
+   Blocks wait a little low (the feature cards a little small too) and settle once they come up (motion.js marks .is-in,
+   which also starts the small demos): one short run on the compositor each, nothing ticks while the page scrolls.
+   Headline words rise out of their masks exactly as fast as the page moves, where the browser ties animations to the
+   scroll; motion.js marks .far on headings over half a screen away so only the near ones tick (scroll-linked blocks
+   too cost a slow phone ~16 ms a frame) ---------- */
 .ws{display:inline-block;overflow:hidden;vertical-align:bottom;padding:.14em .07em .2em;margin:-.14em -.07em -.2em}
 .wi{display:inline-block}
 @media (prefers-reduced-motion:no-preference){
-  .js .rv{opacity:0;transform:translate3d(0,20px,0);transition:opacity .6s var(--m-ease) var(--d,0s),transform .75s var(--m-out) var(--d,0s)}
-  .js .rv.is-in{opacity:1;transform:none}
-  .js .rv.rvz{transform:translate3d(0,26px,0) scale(.94)}
-  .js .rv.rvz.is-in{transform:none}
-  .js .rv.rvw{opacity:1;transform:none}
-  .js .rvw .wi{transform:translate3d(0,118%,0);transition:transform .8s var(--m-out) calc(var(--d,0s) + min(var(--i),18) * 30ms)}
-  .js .rvw.is-in .wi{transform:none}
   .js .hero .wi{animation:wi-up 1.15s var(--m-out) calc(.12s + var(--i) * 60ms) backwards}
   .js .hero .in{animation:in-up 1s var(--m-out) var(--d,.5s) backwards}
   .menu.is-open{animation:fade-in .35s var(--m-out)}
   .menu.is-open :is(.menu__nav a,.menu__end){animation:in-up .7s var(--m-out) calc(.05s + var(--k) * 45ms) backwards}
+  .js .rv:not(.rvw):not(.is-in){translate:0 28px}
+  .js .rv.rvz:not(.is-in){translate:0 40px;scale:.94}
+  .js .rv:not(.rvw).is-in{animation:rv-up .8s var(--m-out) var(--d,0s) backwards}
+  .js .rv.rvz.is-in{animation-name:rv-zoom}
 }
 @keyframes wi-up{from{transform:translate3d(0,118%,0)}}
 @keyframes in-up{from{opacity:0;transform:translate3d(0,20px,0)}}
 @keyframes fade-in{from{opacity:0}}
 @keyframes rise{to{opacity:1;transform:none}}
+@supports (animation-timeline:view()) and (animation-range:cover 0% cover 10%){
+  @media (prefers-reduced-motion:no-preference){
+    .js .rvw:not(.far){view-timeline:--w block}
+    .js .rvw:not(.far) .wi{animation:wi-up linear both;animation-timeline:--w;animation-range:cover calc(min(var(--i),12) * 1.2%) cover calc(14% + min(var(--i),12) * 1.2%)}
+  }
+}
+/* the individual translate and scale properties, so a card's own transform (hover, press) is never touched */
+@keyframes rv-up{from{translate:0 28px}}
+@keyframes rv-zoom{from{translate:0 40px;scale:.94}}
 
 /* ---------- 1. hero: navy stage, the dashboard leans back and straightens as the page moves ---------- */
 .hero{z-index:2;background:#fff;color:#fff;--spill:clamp(90px,13vw,220px);--tilt:22deg;padding-bottom:clamp(44px,5vw,72px)}
@@ -566,7 +576,7 @@ main>section{position:relative;overflow-x:clip}
    while the next card's top is within 140px of its foot, so nothing is ever cut by the card coming over it */
 .stk{display:grid;--dwell:clamp(120px,26vh,300px);gap:calc(clamp(18px,2.4vw,32px) + var(--dwell));--top:calc(var(--hdr-h) + 18px)}
 .stk__c{position:sticky;top:calc(var(--top) + var(--i) * 16px);height:min(calc(100svh - var(--top) - 3 * 16px - 24px),620px);min-height:440px;border-radius:var(--r-xl);background:#fff;box-shadow:0 0 0 1px var(--line-sand),0 -14px 44px -26px rgba(11,23,48,.3);overflow:hidden;transform-origin:50% 0;transform:scale(calc(1 - var(--c,0) * .06))}
-.stk__c::after{content:"";position:absolute;inset:0;z-index:5;background:var(--navy-900);opacity:calc(var(--c,0) * .2);pointer-events:none}
+.stk__c::after{content:"";position:absolute;inset:0;z-index:5;background:var(--navy-900);opacity:calc(var(--c,0) * .16);pointer-events:none}
 .stk__in{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);height:100%}
 .stk__txt{display:grid;align-content:center;gap:16px;padding:clamp(28px,4vw,64px)}
 .stk__h{font:800 clamp(30px,3.5vw,54px)/1.03 var(--f);letter-spacing:-.04em;color:var(--navy-900);text-wrap:balance}
@@ -598,8 +608,8 @@ main>section{position:relative;overflow-x:clip}
 .stk__wa{height:100%;display:grid;place-items:center;padding:clamp(16px,2vw,28px);border-radius:calc(var(--r-xl) - 12px);background:#d8eee2}
 .wa--big{--fs:14.5px;flex:none;width:min(100%,390px);height:100%;max-height:620px;border-radius:28px;box-shadow:0 0 0 6px #121821,0 40px 70px -30px rgba(11,23,48,.6)}
 @media (prefers-reduced-motion:no-preference){
-  .js .stk__c--sales:not(.is-on) .slot__s{transform:translate3d(0,0,0)}
-  .js .slot__s{transition:transform 2s cubic-bezier(.2,.75,.15,1) .25s}
+  .js .stk__c--sales:not(.is-count) .slot__s{transform:translate3d(0,0,0);transition:none}
+  .js .slot__s{transition:transform 1s cubic-bezier(.2,.8,.2,1)}
   .js .stk__c--cod .chip--float{opacity:0;transform:translate3d(0,16px,0) scale(.94)}
   .js .stk__c--cod.is-on .chip--float{animation:rise .8s var(--m-spring) .5s forwards}
   .js .trk2 ol::before{transform:scaleX(0)}
@@ -610,8 +620,6 @@ main>section{position:relative;overflow-x:clip}
   /* the photos: a slow zoom in as the card arrives, then a gentle drift while it stays */
   .js .stk__ph img{transform:scale(1.2)}
   .js .stk__c.is-on .stk__ph img{animation:ph-zoom 1.5s var(--m-out) forwards,ph-drift 12s ease-in-out 1.5s infinite alternate}
-  /* a card going under the next one lets its words and pictures fade, so nothing shows half cut */
-  .js .stk__c:not(:last-child) .stk__in{opacity:var(--f,1)}
 }
 @keyframes dot-on{to{transform:none}}
 @keyframes dot-c{to{opacity:0}}
@@ -855,37 +863,63 @@ main>section{position:relative;overflow-x:clip}
   }
 }
 
-/* ---------- 9. close: navy stage over the shop photo; the Aghaz mark draws itself ---------- */
-.close{z-index:1;isolation:isolate;overflow:hidden;background:var(--navy-900);color:#fff;border-radius:0 0 var(--r-xl) var(--r-xl);padding-block:clamp(96px,11vw,170px);text-align:center}
-.close__bg{position:absolute;inset:0;z-index:-1;overflow:hidden}
-.close__bg picture{width:100%;height:100%}
-/* the photo at 14% over the navy is the same as a 86% navy veil over it; a separate veil and the moving photo were
-   clipped 1 device px apart on 2.625x phones, a light line at the foot */
-.close__img{width:100%;height:100%;object-fit:cover;opacity:.14}
-.close__in{display:grid;justify-items:center;gap:24px}
-.close__mark{width:clamp(56px,5.4vw,80px);height:auto;color:#fff;overflow:visible}
-.mk{fill:currentColor;stroke:currentColor;stroke-width:22;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0;stroke-opacity:0}
-.close__h{font:800 clamp(52px,9vw,140px)/.95 var(--f);letter-spacing:-.055em}
+/* ---------- 9. close: a light ending. The Aghaz app icon zooms in while the day's order floats around it as phone
+   notifications; they drift with the scroll ---------- */
+.close{position:relative;overflow:clip;background:var(--brown-50);color:var(--navy-900);padding-block:clamp(104px,10.4vw,164px) calc(clamp(112px,11vw,176px) + var(--r-xl));text-align:center}
+.close__in{display:grid;justify-items:center;gap:22px}
+.close__stage{display:contents}
+.close__app{position:relative;z-index:1;display:grid;place-items:center;width:clamp(84px,7vw,108px);aspect-ratio:1;margin-bottom:8px;border-radius:28%;background:var(--navy-900);box-shadow:0 28px 54px -20px rgba(11,23,48,.55),inset 0 0 0 1px rgba(255,255,255,.1)}
+.close__app svg{width:54%;height:auto;fill:#fff}
+.close__h{position:relative;z-index:1;font:800 clamp(48px,6.4vw,104px)/.98 var(--f);letter-spacing:-.05em;color:var(--navy-900)}
 .close__h .ln{display:block}
-.close .lede{max-width:44ch}
-.close__cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:6px}
-@media (prefers-reduced-motion:no-preference){
-  .js .close__img{transform:translate3d(0,calc((var(--p,.5) - .5) * 14%),0) scale(1.16)}
-  .js .rv.close__mark{opacity:1;transform:none}
-  .js .close__mark:not(.is-in) .mk{stroke-dashoffset:1;fill-opacity:0;stroke-opacity:1}
-  .js .close__mark .mk{transition:stroke-dashoffset 1.7s cubic-bezier(.65,0,.35,1) .1s,fill-opacity .6s linear 1.45s,stroke-opacity .5s linear 2s}
+.close__h .ln--tone{color:var(--brown-500)}
+.close .lede{position:relative;z-index:1;max-width:44ch;color:var(--muted)}
+.close__cta{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:6px}
+.nt{position:absolute;display:flex;align-items:center;gap:12px;width:min(300px,23vw);padding:13px 18px 13px 13px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(11,23,48,.06),0 24px 48px -22px rgba(11,23,48,.35);text-align:left;rotate:var(--r,0deg)}
+.nt__i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--brown-50);color:var(--navy-900)}
+.nt__i img,.nt__i .ico{width:22px;height:22px}
+/* a courier's mark fills its box, like an app icon in a phone notification */
+.nt__i--img{overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px var(--line-sand)}
+.nt__i.nt__i--img img{width:100%;height:100%;object-fit:contain}
+.nt__t{min-width:0}
+.nt__t b,.nt__t span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nt__t b{font:600 14.5px/1.3 var(--f);color:var(--navy-900)}
+.nt__t span{font:400 13px/1.35 var(--f);color:var(--muted)}
+.nt--1{left:clamp(16px,3.6vw,72px);top:15%;--r:-4deg;--y0:110px;--y1:-90px}
+.nt--2{left:clamp(32px,6.4vw,128px);bottom:calc(13% + var(--r-xl));--r:3deg;--y0:60px;--y1:-40px}
+.nt--3{right:clamp(16px,3.6vw,72px);top:21%;--r:4deg;--y0:150px;--y1:-120px}
+.nt--4{right:clamp(32px,6.4vw,128px);bottom:calc(9% + var(--r-xl));--r:-3deg;--y0:80px;--y1:-60px}
+@media (max-width:1199.98px){.nt{width:min(264px,25vw)}.nt__t span{font-size:12px}}
+@media (max-width:899.98px){
+  .close{padding-block:64px calc(84px + var(--r-xl))}
+  .close__stage{display:block;position:relative;width:min(100%,356px);height:204px;margin-bottom:4px}
+  .close__app{position:absolute;left:50%;top:50%;width:92px;margin:-46px 0 0 -46px}
+  .nt{width:258px;gap:10px;padding:10px 12px 10px 10px;border-radius:16px}
+  .nt__i{width:34px;height:34px;border-radius:10px}
+  .nt__i img,.nt__i .ico{width:19px;height:19px}
+  .nt__t b{font-size:13.5px}
+  .nt--1{left:0;top:0;--y0:18px;--y1:-22px}
+  .nt--3{right:0;top:auto;bottom:0;--y0:26px;--y1:-18px}
+  .nt--2,.nt--4{display:none}
+  .close__h{font-size:clamp(40px,11.6vw,58px)}
 }
+@supports (animation-timeline:view()) and (animation-range:cover 0% cover 10%){
+  @media (prefers-reduced-motion:no-preference){
+    .js .close:not(.far){view-timeline:--close block}
+    .js .close:not(.far) .close__app{animation:app-in linear both;animation-timeline:--close;animation-range:entry 10% cover 42%}
+    .js .close:not(.far) .nt{animation:nt-drift linear both;animation-timeline:--close;animation-range:cover 0% cover 100%}
+  }
+}
+@keyframes app-in{from{scale:.45;rotate:-16deg}}
+@keyframes nt-drift{from{translate:0 var(--y0,60px)}to{translate:0 var(--y1,-60px)}}
 
-/* ---------- footer: a slow film under a navy veil, the lists, then the big Aghaz mark rising; the page lifts off it on
-   desktop when it fits the screen (motion.js sizes the mark so it does) ---------- */
-.curtain{position:relative;pointer-events:none}
-.ftr{position:relative;isolation:isolate;overflow:hidden;background:var(--ftr);color:rgba(255,255,255,.74);padding:clamp(56px,6vw,92px) 0 calc(28px + env(safe-area-inset-bottom))}
-.ftr.is-curtain{position:fixed;left:0;right:0;bottom:0;z-index:0}
-.ftr__bg{position:absolute;inset:0;z-index:-1;overflow:hidden;background:var(--ftr)}
-.ftr__vid{width:100%;height:100%;object-fit:cover}
-.ftr__bg::after{content:"";position:absolute;inset:0;background:rgba(6,13,29,.8)}
-.ftr__top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px 40px;flex-wrap:wrap;margin-bottom:clamp(40px,4.6vw,68px)}
-.ftr__say{font:800 clamp(34px,4.2vw,62px)/1.02 var(--f);letter-spacing:-.045em;color:#fff;max-width:15ch;text-wrap:balance}
+/* ---------- footer: a navy sheet over the close. The logo and the lists, then the giant Aghaz wordmark with the
+   store film playing inside its letters (only while they show) ---------- */
+.ftr{position:relative;z-index:1;overflow:clip;margin-top:calc(-1 * var(--r-xl));border-radius:var(--r-xl) var(--r-xl) 0 0;background:var(--ftr);color:rgba(255,255,255,.74);padding:clamp(60px,6.4vw,96px) 0 calc(28px + env(safe-area-inset-bottom))}
+.ftr__top{display:flex;align-items:flex-start;justify-content:space-between;gap:24px 40px;flex-wrap:wrap;margin-bottom:clamp(40px,4.4vw,64px)}
+.ftr__logo{display:inline-flex;padding:6px;margin:-6px;border-radius:10px;color:#fff}
+.ftr__logo .logo{width:clamp(118px,9.6vw,144px)}
+.ftr__say{margin-top:14px;font:500 clamp(15.5px,1.15vw,17.5px)/1.45 var(--f);color:rgba(255,255,255,.74)}
 .social{display:flex;gap:8px}
 .social a{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:#fff;transition:background-color .2s,color .2s}
 .social a:hover{background:#fff;color:var(--navy-900)}
@@ -900,23 +934,22 @@ main>section{position:relative;overflow-x:clip}
 .fcol--talk a,.fcol__addr{display:inline-flex;align-items:flex-start;gap:9px}
 .fcol--talk .ico{width:17px;height:17px;margin-top:1px;color:var(--brown-300)}
 .fcol__addr{font:400 14px/1.5 var(--f)}
-/* the big mark: full width (motion.js may narrow it with --mw so the footer fits the screen); it rises out of its mask */
-.ftr__big{display:flex;justify-content:center;margin-top:clamp(44px,5vw,76px);padding-block:8px;overflow:hidden}
-.ftr__mark{display:block;width:var(--mw,100%);max-width:100%;color:#fff;border-radius:14px;transition:color .4s}
-.ftr__mark .logo{width:100%}
-.ftr__mark:hover{color:var(--brown-200)}
+/* the giant wordmark: the logo is the mask, the film (or its still) fills the letters */
+.ftr__big{margin-top:clamp(56px,6.4vw,100px)}
+.ftr__word{position:relative;aspect-ratio:1600/480;background:var(--navy-700) url(video/word-poster.webp) center/cover;-webkit-mask:url(img/aghaz-logo.svg) center/100% 100% no-repeat;mask:url(img/aghaz-logo.svg) center/100% 100% no-repeat}
+.ftr__word video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 /* the rule spans the content, like the lists above it (not the padded box) */
 .ftr__base{display:flex;align-items:center;justify-content:space-between;gap:18px 28px;flex-wrap:wrap;margin-top:clamp(20px,2.4vw,32px);padding-top:22px;width:calc(100% - 2 * var(--pad));max-width:calc(var(--wrap) - 2 * var(--pad));padding-inline:0;border-top:1px solid rgba(255,255,255,.12);font:500 12.5px/1.4 var(--f);letter-spacing:.03em}
 .pays{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pays img{width:64px;height:40px;border-radius:8px;background:#fff}
 .pays__bank{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 13px;border-radius:8px;background:#fff;color:var(--navy-900);font:600 12.5px/1 var(--f);letter-spacing:0}
 .pays__bank .ico{width:15px;height:15px}
-@media (prefers-reduced-motion:no-preference){
-  .js .ftr__mark .logo{transform:translate3d(0,108%,0);transition:transform 1.4s var(--m-out)}
-  .js .ftr__big.is-in .ftr__mark .logo{transform:none}
-  .js .ftr__say{opacity:0;transform:translate3d(0,24px,0);transition:opacity .7s var(--m-ease),transform .9s var(--m-out)}
-  .js .ftr.is-in .ftr__say{opacity:1;transform:none}
+@supports (animation-timeline:view()) and (animation-range:cover 0% cover 10%){
+  @media (prefers-reduced-motion:no-preference){
+    .js .ftr__word:not(.far){animation:word-up linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
+  }
 }
+@keyframes word-up{from{translate:0 28%;scale:.9}}
 @media (max-width:767.98px){
   .ftr__top{align-items:flex-start;flex-direction:column}
   .ftr__cols{grid-template-columns:1fr;gap:0}
@@ -928,7 +961,7 @@ main>section{position:relative;overflow-x:clip}
   .fcol[open] .fcol__i::before{transform:translate3d(0,4px,0) rotate(-135deg)}
   .fcol ul{padding:0 0 20px}
   .ftr{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
-  .ftr__big{margin-top:36px}
+  .ftr__big{margin-top:40px}
   .ftr__base{flex-direction:column;align-items:flex-start}
 }
 
@@ -974,7 +1007,6 @@ main>section{position:relative;overflow-x:clip}
   .term__copy{order:1}
   .term__pane{font-size:12.5px;padding:18px 18px 22px}
   .qa__a{padding-right:0}
-  .close__h{font-size:clamp(46px,13.5vw,64px)}
 }
 
 /* ---------- scroll scenes on the compositor (same curves as the --p rules above) ---------- */
@@ -986,7 +1018,6 @@ main>section{position:relative;overflow-x:clip}
     .js .hero__ph--l{animation:ph-in 1.2s var(--m-out) .8s backwards,ph-l linear both;animation-timeline:auto,--scene;animation-range:normal,exit-crossing 0% exit-crossing 60%}
     .js .hero__ph--r{animation:ph-in 1.2s var(--m-out) .8s backwards,ph-r linear both;animation-timeline:auto,--scene;animation-range:normal,exit-crossing 0% exit-crossing 60%}
     .js .film__frame{animation:film-in linear both;animation-timeline:--scene;animation-range:entry 0% cover 50%}
-    .js .close__img{animation:close-px linear both;animation-timeline:--scene}
   }
 }
 /* the Pakistan stack: a card sinks while the next one covers it, on the compositor. The timeline is the stack itself
@@ -998,60 +1029,19 @@ main>section{position:relative;overflow-x:clip}
     .js .stk.is-sda{view-timeline:--stk block;view-timeline-inset:0}
     .js .stk.is-sda>:not(:last-child){animation:stk-sink linear forwards;animation-timeline:--stk;animation-range:exit-crossing var(--rs) exit-crossing var(--re)}
     .js .stk.is-sda>:not(:last-child)::after{animation:stk-dim linear forwards;animation-timeline:--stk;animation-range:exit-crossing var(--rs) exit-crossing var(--re)}
-    .js .stk.is-sda>:not(:last-child) .stk__in{animation:stk-fade linear forwards;animation-timeline:--stk;animation-range:exit-crossing calc(var(--rs) - 140px) exit-crossing var(--rs)}
   }
 }
 @keyframes stk-sink{from{transform:none}to{transform:scale(.94)}}
-@keyframes stk-dim{from{opacity:0}to{opacity:.3}}
-@keyframes stk-fade{from{opacity:1}to{opacity:0}}
+@keyframes stk-dim{from{opacity:0}to{opacity:.16}}
 @keyframes film-in{from{transform:scale(.62)}to{transform:none}}
 @keyframes dash-flat{from{transform:rotateX(var(--tilt)) scale(.92)}to{transform:rotateX(0deg) scale(1)}}
 @keyframes top-lift{to{transform:translate3d(0,-70px,0);opacity:0}}
 @keyframes ph-l{to{transform:translate3d(0,-150px,0)}}
 @keyframes ph-r{to{transform:translate3d(0,-80px,0)}}
-@keyframes close-px{from{transform:translate3d(0,-7%,0) scale(1.16)}to{transform:translate3d(0,7%,0) scale(1.16)}}
 
-/* below the fold: the long sections skip their layout (and the shaping of their text, the main cost) until they come near
-   the screen, so a phone's first load is light. The sizes are measured guesses, so the scrollbar barely moves; a Back
-   visit lays them all out first (motion.js adds .is-restore) so it lands exactly where it left. The hero and the works
-   row and the film stay as they are (on or near the screen at load); the stack measures itself when near (home.js). */
-.feat,.pk,.brand,.price,.dev,.asks,.close{content-visibility:auto}
-/* placeholder heights = the real content height without padding (measured 16 Dec at 1536x810, 820x1180, 390x844),
-   so the page length and scrollbar barely change as sections lay out */
-.feat{contain-intrinsic-block-size:auto 1942px}
-.pk{contain-intrinsic-block-size:auto 3449px}
-.brand{contain-intrinsic-block-size:auto 734px}
-.price{contain-intrinsic-block-size:auto 1341px}
-.dev{contain-intrinsic-block-size:auto 553px}
-.asks{contain-intrinsic-block-size:auto 787px}
-.close{contain-intrinsic-block-size:auto 534px}
-@media (max-width:1023.98px){
-  .feat{contain-intrinsic-block-size:auto 2681px}
-  .pk{contain-intrinsic-block-size:auto 3213px}
-  .brand{contain-intrinsic-block-size:auto 1213px}
-  .price{contain-intrinsic-block-size:auto 1234px}
-  .dev{contain-intrinsic-block-size:auto 804px}
-  .asks{contain-intrinsic-block-size:auto 958px}
-  .close{contain-intrinsic-block-size:auto 380px}
-}
-/* the footer only where it sits in the flow (no curtain) */
-@media (max-width:899.98px){.ftr{content-visibility:auto;contain-intrinsic-block-size:auto 648px}}
-@media (max-width:699.98px){
-  .feat{contain-intrinsic-block-size:auto 4551px}
-  .pk{contain-intrinsic-block-size:auto 2767px}
-  .brand{contain-intrinsic-block-size:auto 1519px}
-  .price{contain-intrinsic-block-size:auto 1496px}
-  .dev{contain-intrinsic-block-size:auto 843px}
-  .asks{contain-intrinsic-block-size:auto 1008px}
-  .close{contain-intrinsic-block-size:auto 390px}
-  .ftr{contain-intrinsic-block-size:auto 786px}
-}
-.is-restore :is(.feat,.pk,.brand,.price,.dev,.asks,.close,.ftr){content-visibility:visible}
-/* no hairline between sections: content-visibility clips a section to whole pixels, so at a half-pixel edge (some
-   phones, Windows zoom) the dark page colour showed through as a thin line. Each section paints its own colour 2px past
-   its foot (1px left a trace at 2.625x), and the next section covers it. The works row sits above the film, so its
-   2px simply covers the film's top edge (a hairline showed there at 125% zoom). The hero too: at 125% zoom its last row
-   showed the page colour. */
+/* no hairline between sections: at a half-pixel edge (some phones, Windows zoom) the page colour can show through as
+   a thin line. Each section paints its own colour 2px past its foot (1px left a trace at 2.625x), and the next section
+   covers it. The works row sits above the film, so its 2px simply covers the film's top edge. */
 .feat{box-shadow:0 2px 0 var(--navy-900)}
 .hero,.works,.film{box-shadow:0 2px 0 #fff}
 .pk,.price{box-shadow:0 2px 0 var(--brown-50)}

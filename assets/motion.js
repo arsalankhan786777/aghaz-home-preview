@@ -1,6 +1,7 @@
 /* Aghaz Home: the motion layer. Plain JS, no libraries, the browser's own scroll (no smooth-scroll script). One scroll
    frame for everything, scroll scenes (--p from 0 to 1 where the browser cannot tie animations to the scroll itself),
-   reveals, the curtain footer, the browser-bar colour, loops that rest off screen and buttons that lean to the pointer.
+   reveal marks (the look itself is scroll-linked CSS), the footer film, the browser-bar colour, loops that rest off
+   screen and buttons that lean to the pointer.
    When less motion is asked for, every finished state shows and nothing moves. home.js builds on window.AghazMotion. */
 (() => {
   'use strict';
@@ -38,7 +39,6 @@
   if (nav && nav.type === 'back_forward') {
     let y0 = 0; try { y0 = +sessionStorage.getItem(yKey) || 0; } catch (e) { /* private mode */ }
     if (y0 > 0) {
-      root.classList.add('is-restore'); // lay out the skipped sections first, so the old spot is exact
       /* measures can still change heights a frame later (at times after load), and the browser's scroll anchoring
          moves the spot when they do: so the spot goes back after every measure, until the page has settled (1.5 s after
          load) or the visitor moves */
@@ -61,7 +61,8 @@
     t.focus({ preventScroll: true });
   });
 
-  /* ---------- reveals: blocks fade up, headline words rise out of their masks (once) ---------- */
+  /* ---------- reveals: .is-in once a block comes up starts its demo (the store builds, prices roll, lines draw). The
+     look itself is scroll-linked CSS that never hides anything ---------- */
   const rvs = $$('.rv');
   if (calm || !IO) rvs.forEach(el => el.classList.add('is-in'));
   else {
@@ -74,55 +75,22 @@
         .forEach(el => { el.classList.add('is-in'); seen.unobserve(el); });
     }), { rootMargin: '0px 0px -4% 0px', threshold: .06 });
     rvs.forEach(el => seen.observe(el));
-  }
-
-  /* ---------- curtain: on desktop the page lifts off the footer when the footer fits the screen. The big Aghaz mark
-     gives way (down to 55% of its width) so the footer fits; on a short screen it keeps its size and the footer simply
-     follows the page ---------- */
-  const foot = $('[data-foot]'), curtain = $('[data-curtain]'), mark = foot && $('[data-bigmark]', foot);
-  const curtained = () => !!(curtain && curtain.classList.contains('is-on'));
-  if (curtain && foot) {
-    measures.unshift(() => {
-      const room = innerHeight - 40;
-      if (mark) mark.style.removeProperty('--mw');
-      let fh = foot.offsetHeight;
-      if (mark && !small.matches && fh >= room) {
-        const mw = mark.offsetWidth, mh = mark.offsetHeight, need = fh - room + 2;
-        if (mh > 0 && need < mh * .45) { mark.style.setProperty('--mw', Math.floor(mw * (1 - need / mh)) + 'px'); fh = foot.offsetHeight; }
-      }
-      const on = !small.matches && fh < room;
-      curtain.classList.toggle('is-on', on); foot.classList.toggle('is-curtain', on);
-      curtain.style.height = on ? fh + 'px' : '';
-    });
-    if ('ResizeObserver' in window) new ResizeObserver(remeasure).observe(foot);
-  }
-
-  /* ---------- the footer: its words rise once it shows (as the page lifts, when curtained) and the big mark once a
-     third of it shows; its film plays only while the footer shows ---------- */
-  if (foot) {
-    const vid = $('[data-bgvid]', foot), big = mark && mark.parentElement;
-    let fSeen = false, cSeen = false, bSeen = false;
-    const fsync = () => {
-      const cur = curtained(), on = cur ? cSeen : fSeen;
-      if (on) foot.classList.add('is-in');
-      if (big && (cur ? cSeen : bSeen)) big.classList.add('is-in');
-      if (!vid || calm) return;
-      if (on) { if (vid.preload !== 'auto') vid.preload = 'auto'; const pr = vid.play(); if (pr && pr.catch) pr.catch(() => {}); }
-      else if (!vid.paused) vid.pause();
-    };
-    if (calm || !IO) { foot.classList.add('is-in'); if (big) big.classList.add('is-in'); }
-    if (IO) {
-      const fio = new IntersectionObserver(es => {
-        es.forEach(en => {
-          if (en.target === foot) fSeen = en.isIntersecting;
-          else if (en.target === big) bSeen = en.intersectionRatio >= .33;
-          else cSeen = en.isIntersecting;
-        });
-        fsync();
-      }, { rootMargin: '0px 0px -8% 0px', threshold: [0, .33] });
-      fio.observe(foot); if (curtain) fio.observe(curtain); if (big) fio.observe(big);
+    // the scroll-linked looks (headline words, the close, the footer letters) run only within about half a screen of
+    // view: far ones rest in their final place (.far, aghaz.css), the same thing they show once passed, and pick the
+    // look up again before they come back
+    if (window.CSS && CSS.supports('animation-timeline: view()')) {
+      const near = new IntersectionObserver(es => es.forEach(en => en.target.classList.toggle('far', !en.isIntersecting)), { rootMargin: '60% 0px' });
+      $$('.rvw, .close, [data-word]').forEach(el => near.observe(el));
     }
   }
+
+  /* ---------- the footer: the store film plays inside the big Aghaz letters only while they show (with less motion
+     their still frame stays) ---------- */
+  const foot = $('[data-foot]'), word = foot && $('[data-word]', foot), wv = word && $('video', word);
+  if (wv && !calm && IO) new IntersectionObserver(([en]) => {
+    if (en.isIntersecting) { if (wv.preload !== 'auto') wv.preload = 'auto'; const pr = wv.play(); if (pr && pr.catch) pr.catch(() => {}); }
+    else if (!wv.paused) wv.pause();
+  }, { rootMargin: '0px 0px 15% 0px' }).observe(word);
   if ('ResizeObserver' in window) {
     let bh = 0;
     new ResizeObserver(([en]) => { const h = Math.round(en.contentRect.height); if (h !== bh) { bh = h; remeasure(); } }).observe(document.body);
@@ -162,7 +130,7 @@
   const meta = $('meta[name="theme-color"]'), tcs = $$('[data-tc]');
   if (meta && tcs.length && IO) {
     const io = new IntersectionObserver(es => es.forEach(en => {
-      if (en.isIntersecting && !(en.target === foot && curtained())) meta.content = en.target.dataset.tc;
+      if (en.isIntersecting) meta.content = en.target.dataset.tc;
     }), { rootMargin: '0px 0px -94% 0px' });
     tcs.forEach(el => io.observe(el));
   }
@@ -184,15 +152,6 @@
       movT = setTimeout(() => { movT = 0; holds.forEach(el => el.classList.remove('is-moving')); }, 200);
     }, { passive: true });
   }
-
-  /* ---------- photos fade in as they arrive ---------- */
-  if (!calm) $$('main picture img[loading="lazy"]').forEach(im => {
-    if (im.complete && im.naturalWidth) return;
-    im.style.opacity = '0';
-    const done = () => { im.style.opacity = ''; if (im.animate) im.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'cubic-bezier(.2,.7,.2,1)' }); };
-    im.addEventListener('load', done, { once: true });
-    im.addEventListener('error', () => { im.style.opacity = ''; }, { once: true });
-  });
 
   /* ---------- desktop: main buttons lean towards the pointer ---------- */
   if (fine && !calm) $$('[data-magnet]').forEach(b => {

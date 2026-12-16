@@ -5,22 +5,16 @@
   'use strict';
   const M = window.AghazMotion;
   if (!M) return;
-  const { $, $$, calm, fine, small, clamp, IO, subs, measures, remeasure, frame } = M;
+  const { $, $$, calm, fine, clamp, IO, subs, measures, remeasure, frame } = M;
   const root = document.documentElement;
   const onMQ = (q, f) => (q.addEventListener ? q.addEventListener('change', f) : q.addListener(f));
   const shown = el => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
 
-  /* ---------- header: clear over the hero, a white glass pill once the page moves; on phones it steps aside on the
-     way down and comes back on the way up ---------- */
+  /* ---------- header: clear over the hero, a white glass pill once the page moves. It stays put on phones too, like an
+     app's top bar (stepping aside at every turn of a fast scroll felt jumpy) ---------- */
   const hdr = $('[data-hdr]'), menu = $('#menu'), mbtn = hdr && $('.hdr__menu', hdr);
-  let menuOpen = false, prevY = scrollY, barSync = () => {};
-  if (hdr) subs.push(y => {
-    const d = y - prevY; prevY = y;
-    hdr.classList.toggle('is-stuck', y > 16 && !menuOpen);
-    if (!small.matches || menuOpen || hdr.contains(document.activeElement) || y < 140) hdr.classList.remove('is-hidden');
-    else if (d > 6) hdr.classList.add('is-hidden');
-    else if (d < -6) hdr.classList.remove('is-hidden');
-  });
+  let menuOpen = false, barSync = () => {};
+  if (hdr) subs.push(y => { hdr.classList.toggle('is-stuck', y > 16 && !menuOpen); });
 
   /* ---------- phone menu: full screen, Escape or a link closes it, focus stays inside while open ---------- */
   if (hdr && menu && mbtn) {
@@ -150,9 +144,8 @@
     // only measures its ranges. Other browsers (Firefox) keep the per-frame script below.
     const css = !!(M.sda && CSS.supports('animation-range', 'exit-crossing -1px exit-crossing 0px'));
     let tops = [], hs = [], live = !IO, stale = true;
-    const cs = cards.map(() => -1), fs = cards.map(() => -1);
-    const FADE = 140; // px: a card's words fade while the next card's top is this close to its foot (aghaz.css, the same)
-    // measured only near the screen: the section skips its layout until then (content-visibility in aghaz.css)
+    const cs = cards.map(() => -1);
+    // measured when it comes near the screen, and again after any resize
     const measure = () => {
       tops = cards.map(c => parseFloat(getComputedStyle(c).top) || 0); hs = cards.map(c => c.offsetHeight); stale = false;
       if (!css) return;
@@ -176,10 +169,19 @@
         const a = tops[i] + hs[i], b = tops[i + 1];
         const c = clamp((a - rs[i + 1]) / Math.max(1, a - b));
         if (Math.abs(c - cs[i]) > .002) { cs[i] = c; cards[i].style.setProperty('--c', c.toFixed(3)); }
-        const f = clamp((rs[i + 1] - a) / FADE);
-        if (Math.abs(f - fs[i]) > .002) { fs[i] = f; cards[i].style.setProperty('--f', f.toFixed(3)); }
       }
     });
+  }
+
+  /* ---------- the 0% rolls down as soon as its card comes up (not once the page rests) and quickly, so a fast scroll
+     still sees it ---------- */
+  const sales = $('.stk__c--sales');
+  if (sales) {
+    if (calm || !IO) sales.classList.add('is-count');
+    else new IntersectionObserver(([en]) => {
+      if (en.intersectionRatio >= .3) sales.classList.add('is-count');
+      else if (!en.isIntersecting) sales.classList.remove('is-count');
+    }, { threshold: [0, .3] }).observe(sales);
   }
 
   /* ---------- Try it: colour, corners and font change the demo store; one short demo pass, stopped by any touch ---------- */
