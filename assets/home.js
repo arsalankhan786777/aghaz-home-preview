@@ -19,11 +19,17 @@
   /* ---------- phone menu: full screen, Escape or a link closes it, focus stays inside while open ---------- */
   if (hdr && menu && mbtn) {
     const use = $('use', mbtn);
+    let mt = 0;
     const setMenu = (open, back) => {
       if (open === menuOpen) return;
       menuOpen = open;
-      menu.hidden = !open;
-      menu.classList.toggle('is-open', open);
+      clearTimeout(mt);
+      menu.classList.remove('is-closing');
+      if (open || calm || menu.hidden) { menu.hidden = !open; menu.classList.toggle('is-open', open); }
+      else { // it fades out, then leaves
+        menu.classList.remove('is-open'); menu.classList.add('is-closing');
+        mt = setTimeout(() => { menu.hidden = true; menu.classList.remove('is-closing'); }, 260);
+      }
       mbtn.setAttribute('aria-expanded', String(open));
       mbtn.setAttribute('aria-label', open ? 'Close' : 'Menu');
       use.setAttribute('href', open ? '#i-x' : '#i-menu');
@@ -54,21 +60,106 @@
     if (r.left < q.left - 1 || r.right > q.right + 1) card.scrollIntoView({ block: 'nearest', inline: 'start' });
   }));
 
-  /* ---------- the film: plays muted while at least a quarter of it shows, rests off screen; its button pauses it for
-     good (or plays it again). With less motion it waits for the button ---------- */
+  /* ---------- the film: plays muted while at least a quarter of it shows, rests off screen. Play/pause pauses it for
+     good (or plays it again). Sound on starts it again from its first frame. The seek line (shown on hover, always on
+     touch screens) takes a click, a drag, arrow keys (5 s), Page Up/Down (10 s), Home and End. With less motion the
+     film waits for the button ---------- */
   const film = $('[data-film]');
   if (film) {
-    const v = $('video', film), fb = $('[data-film-play]', film);
-    let mine = calm ? 'off' : '', vis = false;
-    const fsync = () => {
-      if (vis && mine !== 'off') {
-        if (v.preload !== 'auto') v.preload = 'auto';
-        const pr = v.play(); if (pr && pr.catch) pr.catch(() => {});
-      } else if (!v.paused) v.pause();
+    const v = $('video', film), fb = $('[data-film-play]', film), vb = $('[data-film-vol]', film);
+    const sk = $('[data-film-seek]', film), fill = sk && $('.film__fill', sk), load = sk && $('.film__load', sk), tip = sk && $('.film__tip', sk);
+    const nowT = $('[data-film-now]', film), durT = $('[data-film-dur]', film);
+    let mine = calm ? 'off' : '', vis = false, hot = false, sw = 0, drag = false, dragT = 0, sec = -1, raf = 0, sq = 0;
+    const fmt = t => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+    const dur = () => (isFinite(v.duration) ? v.duration : 0);
+    const meta = () => { if (v.preload === 'none') v.preload = 'metadata'; };
+    const vlook = () => {
+      if (!vb) return;
+      const on = !v.muted;
+      film.classList.toggle('is-sound', on);
+      vb.setAttribute('aria-pressed', String(on)); vb.setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on');
     };
-    const look = () => { const on = !v.paused; film.classList.toggle('is-playing', on); fb.setAttribute('aria-label', on ? 'Pause video' : 'Play video'); };
+    const play = () => {
+      if (v.preload !== 'auto') v.preload = 'auto';
+      const pr = v.play();
+      // a browser that will not play it with sound plays it muted
+      if (pr && pr.catch) pr.catch(() => { if (!v.muted) { v.muted = true; vlook(); const p2 = v.play(); if (p2 && p2.catch) p2.catch(() => {}); } });
+    };
+    const fsync = () => { if (vis && mine !== 'off') play(); else if (!v.paused) v.pause(); };
+    const paint = () => {
+      if (!sk) return;
+      const d = dur(), t = drag ? dragT : v.currentTime, f = d ? clamp(t / d) : 0;
+      fill.style.setProperty('--s', f.toFixed(4));
+      sk.style.setProperty('--kx', (f * sw).toFixed(1) + 'px');
+      const n = Math.floor(t);
+      if (n !== sec) {
+        sec = n; nowT.textContent = fmt(t);
+        sk.setAttribute('aria-valuenow', String(n)); sk.setAttribute('aria-valuetext', fmt(t) + ' of ' + fmt(d));
+      }
+    };
+    // the line runs every frame only while the pointer or the keyboard is on the film; otherwise it moves with the
+    // browser's time updates (a few times a second), which is cheaper while the page scrolls
+    const loop = () => {
+      cancelAnimationFrame(raf); raf = 0;
+      if ((hot || drag) && !v.paused) { const step = () => { paint(); raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); }
+    };
+    const look = () => { const on = !v.paused; film.classList.toggle('is-playing', on); fb.setAttribute('aria-label', on ? 'Pause video' : 'Play video'); loop(); };
+    const measure = () => { if (sk) sw = sk.offsetWidth; };
+    measures.push(measure);
     v.addEventListener('play', look); v.addEventListener('pause', look);
+    v.addEventListener('timeupdate', () => { if (!raf) paint(); });
+    v.addEventListener('volumechange', vlook);
+    const dsync = () => { const d = dur(); if (durT) durT.textContent = fmt(d); if (sk) sk.setAttribute('aria-valuemax', String(Math.floor(d))); sec = -1; paint(); };
+    v.addEventListener('loadedmetadata', dsync); v.addEventListener('durationchange', dsync);
+    if (load) v.addEventListener('progress', () => {
+      const d = dur(), b = v.buffered;
+      if (d && b.length) load.style.setProperty('--s', clamp(b.end(b.length - 1) / d).toFixed(3));
+    });
     fb.addEventListener('click', () => { mine = v.paused ? 'on' : 'off'; if (mine === 'on') vis = true; fsync(); });
+    if (vb) vb.addEventListener('click', () => {
+      if (v.muted) { // sound on: from the start, playing
+        v.muted = false; mine = 'on'; vis = true;
+        try { v.currentTime = 0; } catch (e) { /* not loaded yet: it starts at 0 anyway */ }
+        sec = -1; play();
+      } else v.muted = true;
+      vlook();
+    });
+    const warm = on => { hot = on; film.classList.toggle('is-hot', on); if (on) { meta(); measure(); } loop(); };
+    film.addEventListener('pointerenter', () => warm(true));
+    film.addEventListener('pointerleave', () => warm(false));
+    film.addEventListener('focusin', () => warm(true));
+    film.addEventListener('focusout', e => { if (!film.contains(e.relatedTarget)) warm(false); });
+    // a click on the picture itself plays or pauses it, like a video player
+    if (fine) film.addEventListener('click', e => { if (!e.target.closest('.film__ui')) fb.click(); });
+    if (sk) {
+      const at = e => { const r = sk.getBoundingClientRect(); return clamp((e.clientX - r.left) / Math.max(1, r.width)); };
+      const tipAt = f => { tip.textContent = fmt(f * dur()); sk.style.setProperty('--tx', (f * sw).toFixed(1) + 'px'); };
+      const seekTo = t => {
+        const d = dur(); if (!d) return;
+        try { v.currentTime = Math.min(Math.max(0, t), d - .05); } catch (e) { /* not seekable yet */ }
+        paint();
+      };
+      const seekQ = () => { if (!sq) sq = requestAnimationFrame(() => { sq = 0; seekTo(dragT); }); };
+      sk.addEventListener('pointermove', e => { const f = at(e); tipAt(f); if (drag) { dragT = f * dur(); paint(); seekQ(); } });
+      sk.addEventListener('pointerdown', e => {
+        if (e.button) return;
+        meta(); measure();
+        drag = true; sk.classList.add('is-drag');
+        try { sk.setPointerCapture(e.pointerId); } catch (x) { /* fine without */ }
+        const f = at(e); dragT = f * dur(); tipAt(f); paint(); seekQ(); loop();
+        sk.focus({ preventScroll: true });
+        e.preventDefault();
+      });
+      const end = () => { if (!drag) return; drag = false; sk.classList.remove('is-drag'); seekTo(dragT); loop(); };
+      sk.addEventListener('pointerup', end); sk.addEventListener('pointercancel', end); sk.addEventListener('lostpointercapture', end);
+      sk.addEventListener('keydown', e => {
+        const d = dur(), t = v.currentTime, k = e.key;
+        const n = k === 'ArrowRight' || k === 'ArrowUp' ? t + 5 : k === 'ArrowLeft' || k === 'ArrowDown' ? t - 5
+          : k === 'PageUp' ? t + 10 : k === 'PageDown' ? t - 10 : k === 'Home' ? 0 : k === 'End' ? d : null;
+        if (n === null) return;
+        e.preventDefault(); meta(); seekTo(n);
+      });
+    }
     if (IO) {
       // it starts loading a little before it comes up the page, so the first play does not hold a frame
       new IntersectionObserver(([en]) => { if (en.isIntersecting && mine !== 'off' && v.preload !== 'auto') v.preload = 'auto'; }, { rootMargin: '60% 0px' }).observe(film);
@@ -286,28 +377,71 @@
     });
   }
 
-  /* ---------- developers: tabs (arrow keys, Home, End) and Copy ---------- */
+  /* ---------- developers: the 3 cards and the terminal's tabs open the same pane (arrow keys, Home and End on the
+     tabs). Its lines play again each time it opens. While the section shows and nobody has picked one, the terminal
+     walks through the panes by itself (the lit card's line fills up; a pointer on it holds the walk). Copy ---------- */
   const term = $('[data-term]');
   if (term) {
     const tabs = $$('[role="tab"]', term), panes = $$('[role="tabpanel"]', term);
+    const list = $('[data-dvs]'), cards = list ? $$('[data-dv]', list) : [];
+    const tl = $('.term__tabs', term), th = tl && $('.term__th', tl);
     const btn = $('[data-copybtn]', term), label = $('[data-copy-t]', term);
-    let ct = 0;
-    const pick = (t, focus) => {
-      tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; });
-      panes.forEach(p => { p.hidden = p.id !== t.getAttribute('aria-controls'); });
-      if (focus) t.focus();
-      clearTimeout(ct); if (label) label.textContent = 'Copy';
+    let ct = 0, cur = Math.max(0, tabs.findIndex(t => t.getAttribute('aria-selected') === 'true'));
+    const thumb = () => {
+      const t = tabs[cur]; if (!th || !t || !t.offsetWidth) return;
+      th.style.setProperty('--tx', t.offsetLeft + 'px'); th.style.setProperty('--tw', t.offsetWidth + 'px');
+      tl.classList.add('has-th');
     };
+    measures.push(thumb);
+    // how long a pane stays in the walk: until its last line is in, plus time to read it
+    const dwell = p => {
+      let m = 0;
+      $$('.tl', p).forEach(l => { const st = l.style; m = Math.max(m, (parseFloat(st.getPropertyValue('--d')) || 0) + (parseFloat(st.getPropertyValue('--n')) || 0) * .02); });
+      return Math.min(11, Math.max(5.5, m + 3.6)).toFixed(2) + 's';
+    };
+    const pick = (i, focus) => {
+      cur = i;
+      const t = tabs[i], id = t.getAttribute('aria-controls');
+      tabs.forEach((x, k) => { const on = k === i; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; });
+      cards.forEach(c => c.setAttribute('aria-pressed', String(c.getAttribute('aria-controls') === id)));
+      let p = null;
+      panes.forEach(x => { const on = x.id === id; x.hidden = !on; x.classList.remove('is-play'); if (on) p = x; });
+      if (p) { void p.offsetWidth; p.classList.add('is-play'); if (list) list.style.setProperty('--dwell', dwell(p)); }
+      thumb();
+      if (focus) t.focus();
+      clearTimeout(ct); if (label) label.textContent = 'Copy'; if (btn) btn.classList.remove('is-done');
+    };
+    const stop = () => { if (list) list.classList.remove('is-auto'); };
     tabs.forEach((t, i) => {
-      t.addEventListener('click', () => pick(t));
+      t.addEventListener('click', () => { stop(); pick(i); });
       t.addEventListener('keydown', e => {
         const n = tabs.length, k = e.key;
         const j = k === 'ArrowRight' ? (i + 1) % n : k === 'ArrowLeft' ? (i - 1 + n) % n : k === 'Home' ? 0 : k === 'End' ? n - 1 : -1;
         if (j < 0) return;
-        e.preventDefault(); pick(tabs[j], true);
+        e.preventDefault(); stop(); pick(j, true);
       });
     });
+    cards.forEach(c => c.addEventListener('click', () => {
+      const i = tabs.findIndex(t => t.getAttribute('aria-controls') === c.getAttribute('aria-controls'));
+      if (i >= 0) { stop(); pick(i); }
+    }));
+    if (list) list.style.setProperty('--dwell', dwell(panes[cur]));
+    if (list && cards.length && !calm && IO) {
+      let hov = false, away = true, started = false;
+      const hsync = () => list.classList.toggle('is-hold', hov || away);
+      hsync();
+      [term, list].forEach(el => {
+        el.addEventListener('pointerenter', () => { hov = true; hsync(); });
+        el.addEventListener('pointerleave', () => { hov = false; hsync(); });
+      });
+      list.addEventListener('animationend', e => { if (e.animationName === 'dv-bar' && list.classList.contains('is-auto')) pick((cur + 1) % tabs.length); });
+      new IntersectionObserver(([en]) => {
+        away = !en.isIntersecting; hsync();
+        if (!away && !started) { started = true; list.classList.add('is-auto'); }
+      }, { threshold: .35 }).observe(term);
+    }
     if (btn && label) btn.addEventListener('click', async () => {
+      stop();
       const pane = panes.find(p => !p.hidden); if (!pane) return;
       let ok = false;
       try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(pane.dataset.copy); ok = true; } } catch (e) { /* not allowed */ }
@@ -315,8 +449,8 @@
         const r = document.createRange(); r.selectNodeContents(pane);
         const s = getSelection(); s.removeAllRanges(); s.addRange(r); return;
       }
-      label.textContent = 'Copied';
-      clearTimeout(ct); ct = setTimeout(() => { label.textContent = 'Copy'; }, 1600);
+      label.textContent = 'Copied'; btn.classList.add('is-done');
+      clearTimeout(ct); ct = setTimeout(() => { label.textContent = 'Copy'; btn.classList.remove('is-done'); }, 1600);
     });
   }
 

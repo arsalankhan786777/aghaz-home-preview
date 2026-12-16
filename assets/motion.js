@@ -84,13 +84,6 @@
     }
   }
 
-  /* ---------- the footer: the store film plays inside the big Aghaz letters only while they show (with less motion
-     their still frame stays) ---------- */
-  const foot = $('[data-foot]'), word = foot && $('[data-word]', foot), wv = word && $('video', word);
-  if (wv && !calm && IO) new IntersectionObserver(([en]) => {
-    if (en.isIntersecting) { if (wv.preload !== 'auto') wv.preload = 'auto'; const pr = wv.play(); if (pr && pr.catch) pr.catch(() => {}); }
-    else if (!wv.paused) wv.pause();
-  }, { rootMargin: '0px 0px 15% 0px' }).observe(word);
   if ('ResizeObserver' in window) {
     let bh = 0;
     new ResizeObserver(([en]) => { const h = Math.round(en.contentRect.height); if (h !== bh) { bh = h; remeasure(); } }).observe(document.body);
@@ -126,12 +119,26 @@
     });
   }
 
-  /* ---------- the phone's browser bar takes the colour of the section under it ---------- */
+  /* ---------- the phone's browser bar takes the colour of the section under it; on screens with a mouse the page's
+     scrollbar does too (a class on <html>, so only the bar repaints) ---------- */
   const meta = $('meta[name="theme-color"]'), tcs = $$('[data-tc]');
   if (meta && tcs.length && IO) {
     const io = new IntersectionObserver(es => es.forEach(en => {
       if (en.isIntersecting) meta.content = en.target.dataset.tc;
     }), { rootMargin: '0px 0px -94% 0px' });
+    tcs.forEach(el => io.observe(el));
+  }
+  if (tcs.length && IO && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    const SB = { '#0b1730': 'sb-navy', '#f7f1ec': 'sb-sand', '#060d1d': 'sb-ftr' }, root = document.documentElement;
+    let cur = '';
+    const io = new IntersectionObserver(es => es.forEach(en => {
+      if (!en.isIntersecting) return;
+      const c = SB[en.target.dataset.tc] || '';
+      if (c === cur) return;
+      if (cur) root.classList.remove(cur);
+      if (c) root.classList.add(c);
+      cur = c;
+    }), { rootMargin: '-50% 0px -49% 0px' }); // the section in the middle of the screen
     tcs.forEach(el => io.observe(el));
   }
 
