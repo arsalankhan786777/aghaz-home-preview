@@ -240,7 +240,7 @@ th .ptw,.l4-l .ptw{display:flex;width:max-content}
 .l4-stage{padding-block:var(--sec)}
 .l4{position:relative}
 .l4-sc{padding-top:12px}
-.l4-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.5fr) repeat(5,minmax(0,1fr));grid-template-rows:repeat(var(--rows),auto);column-gap:10px}
+.l4-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) repeat(5,minmax(0,1fr));grid-template-rows:repeat(var(--rows),auto);column-gap:10px}
 .l4-r{display:contents}
 .l4-x{position:relative;z-index:1;grid-row:var(--r);display:flex;align-items:center;min-height:48px;padding:11px 14px;transition:background-color .2s}
 .l4-l,.l4-g,.l4-corner{grid-column:1}
@@ -261,7 +261,7 @@ th .ptw,.l4-l .ptw{display:flex;width:max-content}
 .l4-r:last-child>.l4-x{border-bottom:0}
 /* each group's title: its own icon on a navy tile, then the name */
 .l4-g{gap:12px;padding-top:34px;padding-bottom:12px;font:700 17px/1.2 var(--f);letter-spacing:-.01em;color:var(--navy-900)}
-.l4-gi{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:11px;background:var(--navy-900);color:var(--brown-200);box-shadow:0 8px 16px -10px rgba(11,23,48,.55)}
+.l4-gi{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:11px;background:#fff;color:var(--navy-600);box-shadow:0 1px 2px rgba(11,23,48,.06)}
 .l4-gi .ico{width:19px;height:19px}
 .l4-r.is-major .l4-l{font-weight:600;color:var(--navy-900)}
 .nw{white-space:nowrap}
@@ -287,19 +287,25 @@ th .ptw,.l4-l .ptw{display:flex;width:max-content}
 .l4-mini__l .seg{width:100%;max-width:260px}
 .l4-mini__l .seg button{padding:0 8px}
 .l4-mini__t{display:none;font:700 12px/1.2 var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--brown-500)}
-.l4-mini__c{display:grid;gap:8px;align-content:center;min-width:0;padding:10px 12px;border-radius:15px}
+.l4-mini__c{display:grid;gap:8px;align-content:center;min-width:0;padding:10px 8px;border-radius:15px}
 .l4-mini__c.is-pop{background:var(--navy-900)}
-.l4-mini__top{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 8px}
-.l4-mini__top b{font:700 14px/1.2 var(--f);color:var(--navy-900)}
+.l4-mini__top{display:flex;align-items:baseline;justify-content:space-between;gap:6px;white-space:nowrap}
+.l4-mini__top b{font:700 13.5px/1.2 var(--f);color:var(--navy-900)}
+/* name and price stay on one line (6 months and Yearly add "/ month") */
+.l4-mini .pl-pr--s{flex-wrap:nowrap;column-gap:3px}
+.l4-mini .pl-pr--s .pl-v{font-size:17px}
+.l4-mini .pl-pr--s :is(.pl-cur,.pl-per){font-size:11px}
 .l4-mini__c.is-pop :is(b,.pl-pr){color:#fff}
 .l4-mini__c.is-pop .pl-per{color:rgba(255,255,255,.7)}
 .l4-mini__go{width:100%;min-height:34px;padding:0 10px;font-size:13px;white-space:nowrap}
 @media (min-width:1280px){
   .l4-mini{position:sticky;top:calc(var(--hdr-h) + 8px);z-index:6;display:block;height:0}
-  .l4-mini__in{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(5,minmax(0,1fr));column-gap:10px;margin-inline:-8px;padding:8px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px var(--line-sand),0 22px 44px -26px rgba(11,23,48,.4);opacity:0;visibility:hidden;transform:translate3d(0,-12px,0);transition:opacity .25s,transform .45s var(--m-out),visibility 0s .45s}
+  .l4-mini__in{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(5,minmax(0,1fr));column-gap:10px;margin-inline:-8px;padding:8px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px var(--line-sand),0 22px 44px -26px rgba(11,23,48,.4);opacity:0;visibility:hidden;transform:translate3d(0,-12px,0);transition:opacity .25s,transform .45s var(--m-out),visibility 0s .45s}
   .l4.is-mini .l4-mini__in{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .45s var(--m-out)}
 }
 @media (min-width:1280px) and (max-width:1399.98px){.l4-mini__l .seg{display:none}.l4-mini__t{display:block}}
+/* 1280-1439: no room for "/ month" next to the name; the cards and the table below still show it */
+@media (min-width:1280px) and (max-width:1439.98px){.l4-mini .pl-pr--s .pl-per{display:none}}
 
 /* phones and tablets */
 @media (max-width:1279.98px){

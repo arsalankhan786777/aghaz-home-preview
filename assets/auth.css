@@ -15,12 +15,12 @@ html:has(.is-auth){background:var(--brown-50)}
 .au__dot{display:inline-block;color:var(--brown-300)}
 .au__caps{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .au__caps li{display:flex;align-items:center;gap:14px;padding:9px 14px 9px 9px;border-radius:18px;font:500 16.5px/1.4 var(--f);color:rgba(255,255,255,.8);transition:background-color .6s,color .6s}
-.au__tile{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:13px;background:rgba(255,255,255,.08);color:var(--brown-300);transition:background-color .6s,color .6s,transform .6s var(--m-spring)}
+.au__tile{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:13px;background:rgba(255,255,255,.08);color:#fff;transition:background-color .6s,color .6s,transform .6s var(--m-spring)}
 .au__tile .ico{width:21px;height:21px}
 .au__caps li.is-lit{background:rgba(255,255,255,.06);color:#fff}
-.au__caps li.is-lit .au__tile{background:var(--brown-300);color:var(--navy-900);transform:scale(1.07)}
+.au__caps li.is-lit .au__tile{background:#fff;color:var(--navy-900);transform:scale(1.07)}
 .au__foot{display:flex;align-items:center;gap:10px;margin:0;font:500 14.5px/1.4 var(--f);color:rgba(255,255,255,.7)}
-.au__foot .ico{width:18px;height:18px;color:var(--brown-300)}
+.au__foot .ico{width:18px;height:18px;color:#fff}
 .au__mark{position:absolute;right:-14%;bottom:-18%;z-index:-1;width:min(70%,560px);aspect-ratio:1;background:rgba(255,255,255,.05);-webkit-mask:url(img/aghaz-icon.svg) center/contain no-repeat;mask:url(img/aghaz-icon.svg) center/contain no-repeat;pointer-events:none}
 
 /* ---------- the form on sand */
