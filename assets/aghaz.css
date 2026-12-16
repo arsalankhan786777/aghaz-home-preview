@@ -884,8 +884,9 @@ main>section{position:relative;overflow-x:clip}
 
 /* below the fold: the long sections skip their layout (and the shaping of their text, the main cost) until they come near
    the screen, so a phone's first load is light. The sizes are measured guesses, so the scrollbar barely moves; a Back
-   visit lays them all out first (motion.js adds .is-restore) so it lands exactly where it left. The hero, the works row
-   and the pinned tour stay as they are (on screen or measured at once); the stack measures itself when near (home.js). */
+   visit lays them all out first (motion.js adds .is-restore) so it lands exactly where it left. The hero and the works
+   row stay as they are (on or near the screen at load). The tour skips only under 1024px, where it is a swipe row that
+   nothing measures (pinned, home.js measures its track at once); the stack measures itself when near (home.js). */
 .pk,.brand,.price,.dev,.asks,.close{content-visibility:auto}
 /* placeholder heights = the real content height without padding (measured 16 Dec at 1536x810, 820x1180, 390x844),
    so the page length and scrollbar barely change as sections lay out */
@@ -896,6 +897,7 @@ main>section{position:relative;overflow-x:clip}
 .asks{contain-intrinsic-block-size:auto 787px}
 .close{contain-intrinsic-block-size:auto 534px}
 @media (max-width:1023.98px){
+  .tour{content-visibility:auto;contain-intrinsic-block-size:auto 799px}
   .pk{contain-intrinsic-block-size:auto 2095px}
   .brand{contain-intrinsic-block-size:auto 1213px}
   .price{contain-intrinsic-block-size:auto 1234px}
@@ -906,6 +908,7 @@ main>section{position:relative;overflow-x:clip}
 /* the footer only where it sits in the flow (no curtain) */
 @media (max-width:899.98px){.ftr{content-visibility:auto;contain-intrinsic-block-size:auto 477px}}
 @media (max-width:699.98px){
+  .tour{contain-intrinsic-block-size:auto 789px}
   .pk{contain-intrinsic-block-size:auto 1783px}
   .brand{contain-intrinsic-block-size:auto 1519px}
   .price{contain-intrinsic-block-size:auto 1496px}
@@ -914,7 +917,7 @@ main>section{position:relative;overflow-x:clip}
   .close{contain-intrinsic-block-size:auto 390px}
   .ftr{contain-intrinsic-block-size:auto 667px}
 }
-.is-restore :is(.pk,.brand,.price,.dev,.asks,.close,.ftr){content-visibility:visible}
+.is-restore :is(.tour,.pk,.brand,.price,.dev,.asks,.close,.ftr){content-visibility:visible}
 /* no hairline between sections: content-visibility clips a section to whole pixels, so at a half-pixel edge (some
    phones, Windows zoom) the dark page colour showed through as a thin line. Each section paints its own colour 2px past
    its foot (1px left a trace at 2.625x), and the next section covers it. (Not on the works row or the hero: they sit
