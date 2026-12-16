@@ -1,5 +1,5 @@
-/* Aghaz Home: the page's own parts. Header and phone menu, the feature tour (pinned on desktop), demos that play while on
-   screen, the Pakistan card stack, Try it, the period switch, the terminal, the footer lists and the phone bar.
+/* Aghaz Home: the page's own parts. Header and phone menu, the film, demos and WhatsApp chats that play while on screen,
+   the Pakistan card stack, Try it, the period switch and its arrows, the terminal, the footer lists and the phone bar.
    Builds on motion.js (window.AghazMotion). Without JS the page shows everything in its finished state. */
 (() => {
   'use strict';
@@ -51,51 +51,93 @@
     onMQ(matchMedia('(min-width: 1024px)'), q => { if (q.matches) setMenu(false); });
   }
 
-  /* ---------- feature tour: on a big screen it pins and the 9 panels slide sideways as the page moves down ---------- */
-  const tour = $('.tour'), track = tour && $('[data-track]', tour);
-  const pinQ = matchMedia('(min-width: 1024px) and (min-height: 660px)');
-  let pinned = false, travel = 0;
-  if (tour && track) {
-    measures.unshift(() => {
-      pinned = !calm && pinQ.matches;
-      tour.classList.toggle('is-pin', pinned);
-      if (pinned) {
-        travel = Math.max(0, Math.round(track.offsetWidth - root.clientWidth));
-        tour.style.setProperty('--travel', travel + 'px');
-      } else { travel = 0; tour.style.removeProperty('--travel'); }
-    });
-    onMQ(pinQ, remeasure);
-    // keyboard: a focused panel is brought to the middle of the screen
-    tour.addEventListener('focusin', e => {
-      const a = pinned && travel && e.target.closest('.fp'); if (!a) return;
-      const top = tour.getBoundingClientRect().top + scrollY, run = tour.offsetHeight - innerHeight;
-      const p = clamp((a.offsetLeft + a.offsetWidth / 2 - root.clientWidth / 2) / travel);
-      scrollTo({ top: Math.round(top + p * run), behavior: 'smooth' });
-    });
-  }
-
-  /* ---------- keyboard in a swipe row (the tour and the price cards on smaller screens): a card that takes focus while
-     only partly on screen comes fully in (browsers leave a half-shown card where it is) ---------- */
-  $$('.tour__row, .plans').forEach(row => row.addEventListener('focusin', e => {
-    if (getComputedStyle(row).overflowX === 'visible') return; // the pinned tour moves with the page instead
-    const card = e.target.closest('.fp, .plan'); if (!card || !row.contains(card)) return;
+  /* ---------- keyboard in a swipe row (the price cards on smaller screens): a card that takes focus while only partly
+     on screen comes fully in (browsers leave a half-shown card where it is) ---------- */
+  $$('.plans').forEach(row => row.addEventListener('focusin', e => {
+    if (getComputedStyle(row).overflowX === 'visible') return;
+    const card = e.target.closest('.plan'); if (!card || !row.contains(card)) return;
     const r = card.getBoundingClientRect(), q = row.getBoundingClientRect();
     if (r.left < q.left - 1 || r.right > q.right + 1) card.scrollIntoView({ block: 'nearest', inline: 'start' });
   }));
 
+  /* ---------- the film: plays muted while at least a quarter of it shows, rests off screen; its button pauses it for
+     good (or plays it again). With less motion it waits for the button ---------- */
+  const film = $('[data-film]');
+  if (film) {
+    const v = $('video', film), fb = $('[data-film-play]', film);
+    let mine = calm ? 'off' : '', vis = false;
+    const fsync = () => {
+      if (vis && mine !== 'off') {
+        if (v.preload !== 'auto') v.preload = 'auto';
+        const pr = v.play(); if (pr && pr.catch) pr.catch(() => {});
+      } else if (!v.paused) v.pause();
+    };
+    const look = () => { const on = !v.paused; film.classList.toggle('is-playing', on); fb.setAttribute('aria-label', on ? 'Pause video' : 'Play video'); };
+    v.addEventListener('play', look); v.addEventListener('pause', look);
+    fb.addEventListener('click', () => { mine = v.paused ? 'on' : 'off'; if (mine === 'on') vis = true; fsync(); });
+    if (IO) {
+      // it starts loading a little before it comes up the page, so the first play does not hold a frame
+      new IntersectionObserver(([en]) => { if (en.isIntersecting && mine !== 'off' && v.preload !== 'auto') v.preload = 'auto'; }, { rootMargin: '60% 0px' }).observe(film);
+      new IntersectionObserver(([en]) => { vis = en.intersectionRatio >= .25; fsync(); }, { threshold: [0, .25] }).observe(film);
+    }
+  }
+
+  /* ---------- WhatsApp chats: message by message, quick, the store "typing…" in the bar first, the newest message
+     kept in view like the app, then the talk starts again while it stays on screen. With less motion every message
+     simply shows (aghaz.css) ---------- */
+  const hooks = new Map();
+  if (!calm) $$('[data-chat]').forEach(chat => {
+    const host = chat.closest('[data-play]') || chat;
+    const list = $('.wa__list', chat), body = $('.wa__body', chat), typ = $('.wa__typing', chat), st = $('.wa__who span', chat);
+    const ms = $$('.wm', chat).map(el => ({ el, at: +el.dataset.at || 0, typing: +el.dataset.typing || 0, tap: +el.dataset.tap || 0, tp: $('.tap', el) }));
+    const loop = +chat.dataset.loop || 0;
+    let ts = [];
+    const later = (f, t) => { ts.push(setTimeout(f, t)); };
+    const status = t => { if (st && st.textContent !== t) st.textContent = t; };
+    const show = foot => { const y = Math.min(0, body.clientHeight - 8 - foot); list.style.setProperty('--sy', y + 'px'); chat.classList.toggle('is-moved', y < 0); };
+    const reset = () => {
+      ts.forEach(clearTimeout); ts = [];
+      chat.classList.add('is-snap'); chat.classList.remove('is-typing', 'is-out', 'is-moved');
+      ms.forEach(m => { m.el.classList.remove('is-in', 'is-read'); if (m.tp) m.tp.classList.remove('is-tap'); });
+      status('online'); list.style.setProperty('--sy', '0px');
+      void list.offsetWidth; chat.classList.remove('is-snap');
+    };
+    const run = () => {
+      reset();
+      ms.forEach(m => {
+        if (m.typing) later(() => {
+          typ.style.setProperty('--ty', m.el.offsetTop + 'px');
+          chat.classList.add('is-typing'); status('typing…'); show(m.el.offsetTop + typ.offsetHeight);
+        }, m.at - m.typing);
+        if (m.tap && m.tp) later(() => m.tp.classList.add('is-tap'), m.tap);
+        later(() => {
+          chat.classList.remove('is-typing'); status('online');
+          m.el.classList.add('is-in'); show(m.el.offsetTop + m.el.offsetHeight);
+          if (m.el.classList.contains('wm--out')) later(() => m.el.classList.add('is-read'), 650);
+        }, m.at);
+      });
+      if (loop && ms.length) later(() => { chat.classList.add('is-out'); later(run, 400); }, ms[ms.length - 1].at + loop);
+    };
+    hooks.set(host, on => (on ? run() : reset()));
+  });
+  const hook = (el, on) => { const h = hooks.get(el); if (h) h(on); };
+
   /* ---------- the little demos play while their panel or card is on screen, and rest while away. One starts once the
      page rests (a short pause): a demo costs frames, and while the page moves the scroll comes first ---------- */
   const plays = $$('[data-play]');
-  if (calm || !IO) plays.forEach(el => el.classList.add('is-on'));
+  if (calm || !IO) plays.forEach(el => { el.classList.add('is-on'); hook(el, true); });
   else {
     const wait = new Set();
-    let restT = 0;
-    const go = () => { restT = 0; wait.forEach(el => el.classList.add('is-on')); wait.clear(); };
-    const later = () => { clearTimeout(restT); restT = setTimeout(go, 160); };
+    // at rest = 3 frames in a row with no scroll and at least 60 ms since the last one. A timer alone took a slow
+    // phone's long frame for a rest and started demos mid-scroll; a moving page sends a scroll every frame.
+    let raf = 0, quiet = 0, lastS = 0;
+    const go = () => { wait.forEach(el => { el.classList.add('is-on'); hook(el, true); }); wait.clear(); };
+    const tick = () => { raf = 0; if (!wait.size) return; if (++quiet >= 3 && performance.now() - lastS >= 60) go(); else raf = requestAnimationFrame(tick); };
+    const later = () => { quiet = 0; lastS = performance.now(); if (!raf) raf = requestAnimationFrame(tick); };
     addEventListener('scroll', () => { if (wait.size) later(); }, { passive: true });
     const io = new IntersectionObserver(es => es.forEach(en => {
       if (en.intersectionRatio >= .5) { if (!en.target.classList.contains('is-on')) { wait.add(en.target); later(); } }
-      else if (!en.isIntersecting) { wait.delete(en.target); en.target.classList.remove('is-on'); }
+      else if (!en.isIntersecting) { wait.delete(en.target); if (en.target.classList.contains('is-on')) { en.target.classList.remove('is-on'); hook(en.target, false); } }
     }), { threshold: [0, .5] });
     plays.forEach(el => io.observe(el));
   }
@@ -108,7 +150,8 @@
     // only measures its ranges. Other browsers (Firefox) keep the per-frame script below.
     const css = !!(M.sda && CSS.supports('animation-range', 'exit-crossing -1px exit-crossing 0px'));
     let tops = [], hs = [], live = !IO, stale = true;
-    const cs = cards.map(() => -1);
+    const cs = cards.map(() => -1), fs = cards.map(() => -1);
+    const FADE = 140; // px: a card's words fade while the next card's top is this close to its foot (aghaz.css, the same)
     // measured only near the screen: the section skips its layout until then (content-visibility in aghaz.css)
     const measure = () => {
       tops = cards.map(c => parseFloat(getComputedStyle(c).top) || 0); hs = cards.map(c => c.offsetHeight); stale = false;
@@ -133,6 +176,8 @@
         const a = tops[i] + hs[i], b = tops[i + 1];
         const c = clamp((a - rs[i + 1]) / Math.max(1, a - b));
         if (Math.abs(c - cs[i]) > .002) { cs[i] = c; cards[i].style.setProperty('--c', c.toFixed(3)); }
+        const f = clamp((rs[i + 1] - a) / FADE);
+        if (Math.abs(f - fs[i]) > .002) { fs[i] = f; cards[i].style.setProperty('--f', f.toFixed(3)); }
       }
     });
   }
@@ -178,6 +223,43 @@
     }
   }
 
+  /* ---------- pricing: hand-drawn arrows from each package down to its column in At a glance. Only where the packages
+     sit in one row; they draw themselves once the table comes up ---------- */
+  const links = $('[data-links]'), plansEl = $('[data-plans]');
+  let drawLinks = () => {};
+  if (links && plansEl) {
+    const wrap = links.parentElement, glance = $('.glance', wrap);
+    const cols = $$('thead [data-col]', wrap), pc = $$('.plan', plansEl);
+    // layout positions (offsets, not the screen): the cards and the table may still be mid-reveal
+    const at = el => { let x = 0, y = 0; while (el && el !== wrap) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return el === wrap ? [x, y] : null; };
+    let near = !IO, sig = '';
+    drawLinks = () => {
+      const on = near && cols.length === pc.length && getComputedStyle(plansEl).display === 'grid';
+      links.classList.toggle('is-on', on);
+      if (!on) return;
+      const out = [];
+      pc.forEach((c, k) => {
+        const a = at(c), b = at(cols[k]); if (!a || !b) return;
+        const x1 = Math.round(a[0] + c.offsetWidth / 2), y1 = Math.round(a[1] + c.offsetHeight + 16);
+        const x2 = Math.round(b[0] + cols[k].offsetWidth / 2), y2 = Math.round(b[1] - 8);
+        const h = (y2 - y1) * .55;
+        out.push(`<g style="--k:${k}"><path class="lk lk__l" pathLength="1" d="M${x1} ${y1}C${x1} ${y1 + h} ${x2} ${y2 - h} ${x2} ${y2}"/>` +
+          `<path class="lk lk__h" d="M${x1 - 6} ${y1 + 8}L${x1} ${y1}L${x1 + 6} ${y1 + 8}M${x2 - 6} ${y2 - 8}L${x2} ${y2}L${x2 + 6} ${y2 - 8}"/></g>`);
+      });
+      const html = out.join('');
+      if (html !== sig) { sig = html; links.innerHTML = html; }
+    };
+    measures.push(() => drawLinks());
+    if (IO && glance) {
+      new IntersectionObserver(([en]) => { near = en.isIntersecting; if (near) drawLinks(); }, { rootMargin: '50% 0px' }).observe(glance);
+      const io = new IntersectionObserver(([en]) => {
+        if (!en.isIntersecting) return;
+        io.disconnect(); near = true; drawLinks(); void links.getBoundingClientRect(); links.classList.add('is-in');
+      }, { rootMargin: '0px 0px -12% 0px' });
+      io.observe(glance);
+    } else links.classList.add('is-in');
+  }
+
   /* ---------- pricing: the period switch rolls every price like an odometer and moves the sign-up links ---------- */
   const per = $('[data-period]');
   if (per) {
@@ -198,6 +280,7 @@
         const pm = $('[data-per]', card); if (pm) pm.hidden = p === 'm';
         const cta = $('a[data-href]', card); if (cta) cta.href = cta.dataset.href + '&period=' + p;
       });
+      drawLinks();
     });
   }
 

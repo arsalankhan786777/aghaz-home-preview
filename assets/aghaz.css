@@ -114,10 +114,12 @@ main>section{position:relative;overflow-x:clip}
 .ws{display:inline-block;overflow:hidden;vertical-align:bottom;padding:.14em .07em .2em;margin:-.14em -.07em -.2em}
 .wi{display:inline-block}
 @media (prefers-reduced-motion:no-preference){
-  .js .rv{opacity:0;transform:translate3d(0,28px,0);transition:opacity .8s var(--m-ease) var(--d,0s),transform 1s var(--m-out) var(--d,0s)}
+  .js .rv{opacity:0;transform:translate3d(0,20px,0);transition:opacity .6s var(--m-ease) var(--d,0s),transform .75s var(--m-out) var(--d,0s)}
   .js .rv.is-in{opacity:1;transform:none}
+  .js .rv.rvz{transform:translate3d(0,26px,0) scale(.94)}
+  .js .rv.rvz.is-in{transform:none}
   .js .rv.rvw{opacity:1;transform:none}
-  .js .rvw .wi{transform:translate3d(0,118%,0);transition:transform 1.05s var(--m-out) calc(var(--d,0s) + min(var(--i),18) * 42ms)}
+  .js .rvw .wi{transform:translate3d(0,118%,0);transition:transform .8s var(--m-out) calc(var(--d,0s) + min(var(--i),18) * 30ms)}
   .js .rvw.is-in .wi{transform:none}
   .js .hero .wi{animation:wi-up 1.15s var(--m-out) calc(.12s + var(--i) * 60ms) backwards}
   .js .hero .in{animation:in-up 1s var(--m-out) var(--d,.5s) backwards}
@@ -254,41 +256,69 @@ main>section{position:relative;overflow-x:clip}
   .mq__track{width:auto}.mq__list[aria-hidden]{display:none}.mq__list{flex-wrap:wrap;justify-content:center;width:100%;row-gap:18px}
 }
 
-/* ---------- 3. feature tour: navy stage; on desktop it pins and the 9 panels slide sideways ---------- */
-.tour{background:var(--navy-900);color:#fff;padding-block:var(--sec)}
-.tour__head{display:grid;gap:18px;justify-items:start;margin-bottom:clamp(30px,4vw,48px)}
-.tour__head .h2{max-width:15ch}
-.tour__row{overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);scrollbar-width:none;overscroll-behavior-x:contain}
-.tour__row::-webkit-scrollbar{display:none}
-.tour__track{display:flex;gap:16px;width:max-content;padding:4px var(--pad)}
-.tour__bar{display:none}
-.fp{flex:none;display:flex;flex-direction:column;width:min(84vw,400px);padding:24px;border-radius:var(--r-lg);background:var(--navy-800);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);scroll-snap-align:start;transition:box-shadow .3s,background-color .3s}
-.fp:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.24)}
-.fp:focus-visible{outline-offset:-3px}
-.fp__top{display:flex;justify-content:space-between;align-items:center}
-.fp__ico{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.07);color:var(--brown-300)}
-.fp__ico .ico{width:22px;height:22px}
-.fp__go{display:grid;place-items:center;width:40px;height:40px;border-radius:999px;background:rgba(255,255,255,.07);transition:background-color .3s,color .3s,transform .5s var(--m-out)}
-.fp__go .ico{width:18px;height:18px}
-.fp:hover .fp__go{background:#fff;color:var(--navy-900);transform:rotate(45deg)}
-.fp__h{margin-top:20px;font:700 clamp(20px,1.6vw,23px)/1.2 var(--f);letter-spacing:-.02em}
-.fp__p{margin-top:9px;font:400 15px/1.5 var(--f);color:rgba(255,255,255,.74)}
-.fp__demo{display:flex;flex:1;min-height:0;margin-top:22px}
-.tour.is-pin{height:calc(100vh + var(--travel,0px));padding:0}
-.tour.is-pin .tour__pin{position:sticky;top:0;height:100vh;overflow:clip;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--hdr-h) + 8px) 0 56px;--hw:min(400px,30vw);--lx:max(var(--pad),(100% - var(--wrap)) / 2 + var(--pad))}
-.tour.is-pin .tour__head{position:absolute;left:var(--lx);top:var(--hdr-h);bottom:40px;width:var(--hw);max-width:none;padding:0;margin:0;align-content:center}
-.tour.is-pin .tour__head .h2{font-size:clamp(34px,3.3vw,52px)}
-.tour.is-pin .tour__row{position:relative;z-index:1;overflow:visible;scroll-snap-type:none}
-.tour.is-pin .tour__track{gap:20px;padding:0 var(--pad) 0 calc(var(--lx) + var(--hw) + 64px);will-change:transform}
-.tour.is-pin .fp{width:clamp(320px,25vw,390px);height:min(calc(100vh - var(--hdr-h) - 120px),580px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 30px 60px -30px rgba(0,0,0,.6)}
-.tour.is-pin .tour__bar{display:block;position:absolute;left:50%;bottom:26px;width:180px;height:3px;margin-left:-90px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
-.tour.is-pin .tour__bar span{display:block;height:100%;background:var(--brown-300);transform-origin:left;transform:scaleX(var(--p,0))}
+/* ---------- 2b. the film: a card that grows to the full screen as it comes up the page; it plays muted while on
+   screen, with its own pause button (a placeholder film until Aghaz's own) ---------- */
+.film{--fi:clamp(10px,1.2vw,20px);background:#fff;padding:0 var(--fi) var(--fi)}
+.film__frame{position:relative;width:100%;aspect-ratio:16/9;max-height:calc(100svh - 2 * var(--fi));border-radius:var(--r-xl);overflow:hidden;background:var(--navy-900)}
+.film__vid{width:100%;height:100%;object-fit:cover}
+.film__btn{position:absolute;right:clamp(14px,1.6vw,26px);bottom:clamp(14px,1.6vw,26px);display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--navy-900);box-shadow:0 12px 30px -10px rgba(0,0,0,.5);transition:transform .35s var(--m-out),background-color .2s}
+.film__btn:hover{transform:scale(1.07);background:#fff}
+.film__btn .ico{width:22px;height:22px}
+.film__btn .ico--play{margin-left:3px}
+.film__btn .ico--pause{display:none;stroke-width:2.8}
+.film__frame.is-playing .ico--play{display:none}
+.film__frame.is-playing .ico--pause{display:block}
 @media (prefers-reduced-motion:no-preference){
-  .tour.is-pin .tour__track{transform:translate3d(calc(var(--p,0) * var(--travel,0px) * -1),0,0)}
-  .tour.is-pin .tour__head{opacity:calc(1 - min(var(--p,0) / .2,1));transform:translate3d(calc(min(var(--p,0) / .2,1) * -40px),0,0)}
+  .js .film__frame{transform:scale(calc(.62 + .38 * min(var(--p,0) * 2, 1)))}
 }
 
-/* the mini demos: white UI on a light tray; they play while their panel is on screen */
+/* ---------- 3. features: one bento of live demos on the navy stage (every card plays its feature) ---------- */
+.feat{background:var(--navy-900);color:#fff;padding-block:var(--sec)}
+.feat__head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px 40px;flex-wrap:wrap;margin-bottom:clamp(30px,4vw,52px)}
+.feat__hl{display:grid;gap:18px;justify-items:start}
+.feat__head .h2{max-width:16ch}
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.fc{position:relative;display:flex;flex-direction:column;grid-column:span 2;min-width:0;padding:24px;border-radius:var(--r-lg);background:var(--navy-800);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:box-shadow .3s}
+.fc:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.26)}
+.fc:focus-visible{outline-offset:-3px}
+.fc__top{display:flex;justify-content:space-between;align-items:center}
+.fc__ico{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.07);color:var(--brown-300)}
+.fc__ico .ico{width:22px;height:22px}
+.fc__go{display:grid;place-items:center;width:40px;height:40px;border-radius:999px;background:rgba(255,255,255,.07);transition:background-color .3s,color .3s,transform .5s var(--m-out)}
+.fc__go .ico{width:18px;height:18px}
+.fc:hover .fc__go{background:#fff;color:var(--navy-900);transform:rotate(45deg)}
+.fc__txt{margin-top:20px}
+.fc__h{font:700 clamp(20px,1.6vw,23px)/1.2 var(--f);letter-spacing:-.02em}
+.fc__p{margin-top:9px;font:400 15px/1.5 var(--f);color:rgba(255,255,255,.74);max-width:46ch}
+.fc__demo{display:flex;flex:1;min-height:0;margin-top:22px;transition:transform .6s var(--m-out)}
+.fc:hover .fc__demo{transform:translate3d(0,-4px,0)}
+/* wide cards: words on the left, the demo on the right */
+@media (min-width:700px){
+  .fc:is(.fc--store,.fc--orders,.fc--whatsapp){display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);grid-template-rows:auto 1fr;column-gap:28px}
+  .fc:is(.fc--store,.fc--orders,.fc--whatsapp) .fc__txt{align-self:end}
+  .fc:is(.fc--store,.fc--orders,.fc--whatsapp) .fc__demo{grid-column:2;grid-row:1/3;margin-top:0}
+}
+@media (min-width:700px) and (max-width:1099.98px){
+  .bento{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fc{grid-column:span 1}
+  .fc:is(.fc--store,.fc--orders,.fc--whatsapp){grid-column:1/-1}
+}
+/* big screens: the store is the tall card, orders and WhatsApp sit beside it */
+@media (min-width:1100px){
+  .fc.fc--store{grid-column:1/4;grid-row:1/3;display:flex}
+  .fc.fc--store .fc__txt{align-self:auto}
+  .fc.fc--store .fc__demo{margin-top:24px}
+  .fc--store .dm{min-height:400px;padding:22px}
+  .fc--store .phone{width:46%}
+  .fc--orders{grid-column:4/7;grid-row:1}
+  .fc--whatsapp{grid-column:4/7;grid-row:2}
+}
+@media (max-width:699.98px){
+  .bento{grid-template-columns:1fr;gap:12px}
+  .fc{grid-column:auto}
+}
+
+/* the mini demos: white UI on a light tray; they play while their card is on screen */
 .dm{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:250px;padding:18px;border-radius:var(--r-md);background:#f3f5f9;color:var(--ink);overflow:hidden}
 .ui{position:relative;background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(11,23,48,.06),0 10px 28px -14px rgba(11,23,48,.22);padding:12px}
 .ui__k{font:600 10.5px/1 var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:2px 2px 9px}
@@ -300,10 +330,12 @@ main>section{position:relative;overflow-x:clip}
 .secs{position:relative;display:grid}
 .secs li{position:relative;z-index:1;padding:8px 9px;font:500 12px/1.2 var(--f);color:#3a4250;border-radius:8px;white-space:nowrap}
 .secs::before{content:"";position:absolute;left:0;right:0;top:0;height:20%;border-radius:8px;background:var(--navy-50);box-shadow:inset 0 0 0 1px rgba(30,58,110,.16);transform:translate3d(0,200%,0)}
-.phone{flex:none;width:44%;align-self:stretch;max-height:300px;display:flex;flex-direction:column;border-radius:20px;border:5px solid #1a1f29;background:#fff;overflow:hidden}
+.phone{flex:none;width:44%;display:flex;flex-direction:column;border-radius:20px;border:5px solid #1a1f29;background:#fff;overflow:hidden;container-type:inline-size}
 .phone__bar{display:flex;justify-content:space-between;align-items:center;padding:8px 9px;border-bottom:1px solid var(--line);font:700 10px/1 var(--f);color:var(--navy-900)}
 .phone__bar .ico{width:13px;height:13px}
-.phone__vp{flex:1;overflow:hidden}
+/* the page in the phone grows with the phone's width, so its screen height does too: the screen always ends inside the
+   second row of photos, never through a line of text */
+.phone__vp{height:calc(122.9cqw + 48px);overflow:hidden}
 .phone__in{display:grid;gap:7px;padding:8px}
 .phone__h{font:700 10.5px/1.2 var(--f)}
 .phone__ban{width:100%;aspect-ratio:720/345;object-fit:cover;border-radius:6px}
@@ -337,16 +369,82 @@ main>section{position:relative;overflow-x:clip}
 .trk__c{padding:5px 8px;border-radius:999px;background:#f1effc;color:#4b2fa8;font-weight:600}
 .trk__u{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font:600 11.5px/1 var(--f);color:var(--green)}
 .trk__u .ico{width:14px;height:14px;stroke-width:2.4}
-/* 4 + Pakistan: WhatsApp chats */
-.chat{display:grid;align-content:center;gap:10px}
-.dm--wa{background:#ece5dd}
-.bub{position:relative;max-width:86%;padding:9px 12px;border-radius:14px;font:400 13px/1.42 var(--f);color:#111b21;box-shadow:0 1px 1px rgba(11,20,26,.1)}
-.bub--in{justify-self:start;background:#fff;border-top-left-radius:4px}
-.bub--out{justify-self:end;background:#d9fdd3;border-top-right-radius:4px}
-.qr{position:relative;justify-self:start;width:86%;display:grid;place-items:center;padding:9px;margin-top:-6px;border-radius:12px;background:#fff;color:#008069;font:600 13px/1.2 var(--f);box-shadow:0 1px 1px rgba(11,20,26,.1)}
-.qr .tap{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(0,128,105,.18);opacity:0}
-.dots{display:none;justify-self:end;gap:4px;padding:12px 14px;border-radius:14px;background:#d9fdd3;box-shadow:0 1px 1px rgba(11,20,26,.1)}
-.dots i{width:7px;height:7px;border-radius:50%;background:#5a8f63}
+/* 4 + Pakistan: WhatsApp, as the buyer sees it: the store's bar, the wallpaper, bubbles with tails, times and ticks,
+   a quick reply and the message bar. home.js plays it message by message and keeps the newest in view */
+.dm--wa{padding:0;background:#efeae2}
+.fc--whatsapp .dm{min-height:max(320px,calc(420px - 25vw))}
+.wa{--fs:14px;position:relative;flex:1;display:flex;flex-direction:column;width:100%;min-height:0;overflow:hidden;background:#efeae2;color:#111b21;font:400 var(--fs)/1.36 var(--f);text-align:left}
+.wa__bar{flex:none;display:flex;align-items:center;gap:9px;padding:9px 14px 9px 6px;background:#008069;color:#fff}
+.wa__back{display:grid}
+.wa__back .ico{width:20px;height:20px;stroke-width:2.2}
+.wa__av{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--brown-300);color:var(--navy-900);font:700 12.5px/1 var(--f);font-style:normal}
+.wa__who{display:grid;gap:2px;flex:1;min-width:0}
+.wa__who b{font:600 15.5px/1.15 var(--f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa__who span{font:400 12.5px/1.15 var(--f);color:#fff} /* 4.9:1 on the green */
+.wa__acts{display:flex;gap:18px}
+.wa__acts .ico{width:20px;height:20px}
+.wa__body{position:relative;flex:1;min-height:0;overflow:hidden;background:#efeae2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Cg fill='none' stroke='%23d8cfc0' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='22' cy='24' r='7'/%3E%3Cpath d='M62 15l4 8 9 1-6 6 2 9-9-4-8 4 2-9-6-6 9-1z'/%3E%3Cpath d='M110 22c4-6 14-2 10 6l-10 9-10-9c-4-8 6-12 10-6z'/%3E%3Cpath d='M14 84c6-6 12 6 18 0s12 6 18 0'/%3E%3Crect x='72' y='70' width='22' height='15' rx='3'/%3E%3Cpath d='M118 74l10 10M128 74l-10 10'/%3E%3Ccircle cx='42' cy='126' r='4'/%3E%3Cpath d='M88 122h22M99 111v22'/%3E%3C/g%3E%3C/svg%3E") 0 0/150px}
+.wa__list{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:3px;padding:40px 5% 12px;transition:transform .5s var(--m-out),opacity .35s}
+/* the day floats at the top, like the app: the talk moves up under it */
+.wa__day{position:absolute;z-index:2;top:8px;left:50%;transform:translateX(-50%);padding:6px 12px;border-radius:8px;background:#fff;color:#54656f;font:500 12px/1 var(--f);box-shadow:0 1px .5px rgba(11,20,26,.13)}
+.wm{display:flex;flex-direction:column;gap:3px;max-width:84%}
+.wm--in{align-self:flex-start;transform-origin:0 0}
+.wm--out{align-self:flex-end;transform-origin:100% 100%}
+.wm--tail{margin-top:7px}
+.wm__b{position:relative;display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:10px;padding:6px 8px 7px 9px;border-radius:8px;background:#fff;box-shadow:0 1px .5px rgba(11,20,26,.13)}
+.wm--out .wm__b{background:#d9fdd3}
+.wm--in.wm--tail .wm__b{border-top-left-radius:0}
+.wm--out.wm--tail .wm__b{border-top-right-radius:0}
+.wm--tail .wm__b::before{content:"";position:absolute;top:0;width:8px;height:13px;background:inherit}
+.wm--in.wm--tail .wm__b::before{left:-8px;clip-path:polygon(0 0,100% 0,100% 100%)}
+.wm--out.wm--tail .wm__b::before{right:-8px;clip-path:polygon(0 0,100% 0,0 100%)}
+.wm__b p{flex:1 1 auto;min-width:0}
+.wm__b p b{display:block;font-weight:600}
+.wm__b p span{display:block;color:#3b4a54}
+.wm__m{display:inline-flex;align-items:center;gap:3px;margin:0 0 -3px auto;font:400 11px/1 var(--f);color:#5f6f78;white-space:nowrap} /* 4.7:1 on a sent bubble */
+.wm__tk{width:17px;height:17px;color:#53bdeb;stroke-width:1.9}
+.wm__qr{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;border-radius:8px;background:#fff;color:#027eb5;font:500 var(--fs)/1.2 var(--f);box-shadow:0 1px .5px rgba(11,20,26,.13)}
+.wm__qr .ico{width:16px;height:16px}
+.wm__qr .tap{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:rgba(2,126,181,.2);opacity:0}
+.wa__typing{position:absolute;left:5%;top:0;display:flex;gap:4px;padding:12px 13px;border-radius:0 8px 8px 8px;background:#fff;box-shadow:0 1px .5px rgba(11,20,26,.13);opacity:0;transform:translate3d(0,var(--ty,0px),0)}
+.wa__typing i{width:7px;height:7px;border-radius:50%;background:#8696a0}
+.wa__in{flex:none;display:flex;align-items:center;gap:6px;padding:6px 6px 8px}
+.wa__fld{flex:1;display:flex;align-items:center;gap:10px;min-width:0;height:44px;padding:0 12px;border-radius:999px;background:#fff;color:#667781;box-shadow:0 1px .5px rgba(11,20,26,.13)} /* 4.6:1 */
+.wa__fld .ico{width:20px;height:20px}
+.wa__ph{flex:1;font:400 15px/1 var(--f)}
+.wa__mic{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:#00a884;color:#fff}
+.wa__mic .ico{width:20px;height:20px}
+/* the small one inside the features card */
+.wa--mini{--fs:12.5px}
+.wa--mini .wa__bar{gap:7px;padding:7px 10px 7px 4px}
+.wa--mini .wa__av{width:30px;height:30px;font-size:11px}
+.wa--mini .wa__who b{font-size:13.5px}
+.wa--mini .wa__who span{font-size:11px}
+.wa--mini .wa__acts{gap:14px}
+.wa--mini :is(.wa__acts,.wa__fld,.wa__mic) .ico{width:17px;height:17px}
+.wa--mini .wa__day{top:7px;font-size:11px;padding:5px 10px}
+.wa--mini .wa__list{padding-top:34px}
+.wa--mini .wm__m{font-size:10px}
+.wa--mini .wa__in{padding:5px}
+.wa--mini .wa__fld{height:36px;gap:8px;padding:0 10px}
+.wa--mini .wa__ph{font-size:13px}
+.wa--mini .wa__mic{width:36px;height:36px}
+@media (prefers-reduced-motion:no-preference){
+  .js [data-chat] .wa__list{bottom:auto;top:0;transform:translate3d(0,var(--sy,0px),0)}
+  .js [data-chat].is-snap .wa__list{transition:none}
+  .js [data-chat] .wa__day{transition:opacity .3s}
+  .js [data-chat].is-moved .wa__day{opacity:0}
+  .js [data-chat].is-out .wa__list{opacity:0}
+  .js [data-chat] .wm{opacity:0;transform:translate3d(0,10px,0) scale(.94);transition:opacity .25s var(--m-out),transform .45s var(--m-spring)}
+  .js [data-chat] .wm.is-in{opacity:1;transform:none}
+  .js [data-chat] .wm__tk{color:#8696a0;transition:color .3s}
+  .js [data-chat] .wm.is-read .wm__tk{color:#53bdeb}
+  .js [data-chat].is-typing .wa__typing{opacity:1;transition:opacity .2s}
+  .js [data-chat].is-typing .wa__typing i{animation:bounce .75s ease-in-out infinite}
+  .js [data-chat] .wa__typing i:nth-child(2){animation-delay:.12s}
+  .js [data-chat] .wa__typing i:nth-child(3){animation-delay:.24s}
+  .js [data-chat] .tap.is-tap{animation:tap .6s var(--m-out)}
+}
 /* 5 AI */
 .ui--field{padding:14px}
 .fld{position:relative;display:grid;gap:6px;padding:12px;border-radius:10px;background:#f6f7fa;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
@@ -397,7 +495,7 @@ main>section{position:relative;overflow-x:clip}
 .ui--url{display:grid;gap:10px;padding:14px}
 .url{display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:999px;background:#f4f6fa;box-shadow:inset 0 0 0 1px var(--line);font:500 13.5px/1 var(--f);color:var(--navy-900)}
 .url .ico{width:15px;height:15px;color:var(--green);stroke-width:2.2}
-.url b{position:relative;overflow:hidden;font-weight:600}
+.url b{position:relative;overflow:hidden;font-weight:600;padding-block:2px;margin-block:-2px} /* room so the clip never touches the letters */
 .url__t{display:block}
 .https{display:inline-flex;align-items:center;gap:5px;justify-self:start;padding:6px 10px;border-radius:999px;background:#e6f3eb;color:var(--green);font:600 11.5px/1 var(--f)}
 .https .ico{width:13px;height:13px;stroke-width:2.6}
@@ -405,55 +503,51 @@ main>section{position:relative;overflow-x:clip}
 /* the demo motion: each plays from the start when its panel arrives, and rests while it is away */
 @media (prefers-reduced-motion:no-preference){
   .js [data-play]:not(.is-on) .dm *{animation-play-state:paused!important}
-  .js .fp.is-on .secs::before{animation:sec-hl 7.5s var(--m-out) infinite}
-  .js .fp.is-on .phone__in{animation:phone-sc 7.5s var(--m-ease) infinite}
+  .js .fc.is-on .secs::before{animation:sec-hl 7.5s var(--m-out) infinite}
+  .js .fc.is-on .phone__in{animation:phone-sc 7.5s var(--m-ease) infinite}
   .js .tick li{opacity:0;transform:translate3d(0,10px,0)}
-  .js .fp.is-on .tick li{animation:rise .7s var(--m-out) calc(.15s + var(--k) * 110ms) forwards}
+  .js .fc.is-on .tick li{animation:rise .7s var(--m-out) calc(.15s + var(--k) * 110ms) forwards}
   .js .tick i{transform:scale(.4);opacity:0}
-  .js .fp.is-on .tick i{animation:pop .6s var(--m-spring) calc(.55s + var(--k) * 140ms) forwards}
+  .js .fc.is-on .tick i{animation:pop .6s var(--m-spring) calc(.55s + var(--k) * 140ms) forwards}
   .js .trk__fill{transform:scaleX(0)}
   .js .trk__vw{transform:translate3d(0,0,0)}
   .js .trk__steps i{transform:scale(.55)}
   .js :is(.trk__steps,.trk2) i::after{content:"";position:absolute;inset:0;border-radius:50%;background:#c9d0dc}
-  .js .fp.is-on .trk__fill{animation:trk-fill 4.2s var(--m-ease) .3s forwards}
-  .js .fp.is-on .trk__vw{animation:trk-van 4.2s var(--m-ease) .3s forwards}
-  .js .fp.is-on .trk__steps i{animation:dot-on .5s var(--m-spring) forwards}
-  .js .fp.is-on .trk__steps i::after{animation:dot-c .3s var(--m-ease) forwards}
-  .js .fp.is-on .trk__steps li:nth-child(2) i,.js .fp.is-on .trk__steps li:nth-child(2) i::after{animation-delay:1.35s}
-  .js .fp.is-on .trk__steps li:nth-child(3) i,.js .fp.is-on .trk__steps li:nth-child(3) i::after{animation-delay:2.82s}
-  .js .fp.is-on .trk__steps li:nth-child(4) i,.js .fp.is-on .trk__steps li:nth-child(4) i::after{animation-delay:4.29s}
+  .js .fc.is-on .trk__fill{animation:trk-fill 4.2s var(--m-ease) .3s forwards}
+  .js .fc.is-on .trk__vw{animation:trk-van 4.2s var(--m-ease) .3s forwards}
+  .js .fc.is-on .trk__steps i{animation:dot-on .5s var(--m-spring) forwards}
+  .js .fc.is-on .trk__steps i::after{animation:dot-c .3s var(--m-ease) forwards}
+  .js .fc.is-on .trk__steps li:nth-child(2) i,.js .fc.is-on .trk__steps li:nth-child(2) i::after{animation-delay:1.35s}
+  .js .fc.is-on .trk__steps li:nth-child(3) i,.js .fc.is-on .trk__steps li:nth-child(3) i::after{animation-delay:2.82s}
+  .js .fc.is-on .trk__steps li:nth-child(4) i,.js .fc.is-on .trk__steps li:nth-child(4) i::after{animation-delay:4.29s}
   .js .trk__u{opacity:0;transform:translate3d(0,6px,0)}
-  .js .fp.is-on .trk__u{animation:rise .6s var(--m-spring) 4.5s forwards}
-  .js .bub,.js .qr,.js .ok,.js .https{opacity:0;transform:translate3d(0,8px,0) scale(.96)}
-  .js .fp.is-on .dm--wa .bub--in{animation:rise .6s var(--m-out) .2s forwards}
-  .js .fp.is-on .dm--wa .qr{animation:rise .6s var(--m-out) .55s forwards}
-  .js .fp.is-on .dm--wa .tap{animation:tap .6s var(--m-out) 1.55s both}
-  .js .fp.is-on .dm--wa .bub--out{animation:rise .6s var(--m-out) 2s forwards}
+  .js .fc.is-on .trk__u{animation:rise .6s var(--m-spring) 4.5s forwards}
+  .js .ok,.js .https{opacity:0;transform:translate3d(0,8px,0) scale(.96)}
   .js .fld__a{text-decoration-color:transparent}
   .js .fld__b{opacity:0;transform:translate3d(0,6px,0)}
-  .js .fp.is-on .fld__a{animation:strike .5s linear .9s forwards}
-  .js .fp.is-on .fld__sweep{animation:sweep 1s var(--m-ease) .5s}
-  .js .fp.is-on .fld__b{animation:rise .7s var(--m-out) 1.35s forwards}
-  .js .fp.is-on .ok{animation:rise .6s var(--m-spring) 1.9s forwards}
+  .js .fc.is-on .fld__a{animation:strike .5s linear .9s forwards}
+  .js .fc.is-on .fld__sweep{animation:sweep 1s var(--m-ease) .5s}
+  .js .fc.is-on .fld__b{animation:rise .7s var(--m-out) 1.35s forwards}
+  .js .fc.is-on .ok{animation:rise .6s var(--m-spring) 1.9s forwards}
   .js .spark__line{stroke-dashoffset:1}
-  .js .fp.is-on .spark__line{animation:draw 1.6s var(--m-ease) .2s forwards}
+  .js .fc.is-on .spark__line{animation:draw 1.6s var(--m-ease) .2s forwards}
   .js .bars b{transform:scaleX(0)}
-  .js .fp.is-on .bars b{animation:grow 1.1s var(--m-out) calc(.5s + var(--k) * 120ms) forwards}
-  .js .fp.is-on .prod__ph img{animation:zoom-in 1.4s var(--m-out) .1s backwards}
+  .js .fc.is-on .bars b{animation:grow 1.1s var(--m-out) calc(.5s + var(--k) * 120ms) forwards}
+  .js .fc.is-on .prod__ph img{animation:zoom-in 1.4s var(--m-out) .1s backwards}
   .js .prod__dots i{transform:scale(0)}
-  .js .fp.is-on .prod__dots i{animation:pop .5s var(--m-spring) calc(.5s + var(--k) * 90ms) forwards}
-  .js .fp.is-on .stock i{animation:blink 1.6s ease-in-out 1s infinite}
+  .js .fc.is-on .prod__dots i{animation:pop .5s var(--m-spring) calc(.5s + var(--k) * 90ms) forwards}
+  .js .fc.is-on .stock i{animation:blink 1.6s ease-in-out 1s infinite}
   .js .ppl li{opacity:0;transform:translate3d(0,10px,0)}
-  .js .fp.is-on .ppl li{animation:rise .6s var(--m-out) calc(.15s + var(--k) * 120ms) forwards}
+  .js .fc.is-on .ppl li{animation:rise .6s var(--m-out) calc(.15s + var(--k) * 120ms) forwards}
   .js .code__d i::after{transform:scale(0)}
-  .js .fp.is-on .code__d i::after{animation:code-d 4.5s var(--m-spring) infinite both;animation-delay:calc(.8s + var(--k) * 150ms)}
+  .js .fc.is-on .code__d i::after{animation:code-d 4.5s var(--m-spring) infinite both;animation-delay:calc(.8s + var(--k) * 150ms)}
   .js .url b::after{content:"";position:absolute;inset:0 -2px 0 0;background:#f4f6fa;border-left:2px solid var(--navy-600)}
-  .js .fp.is-on .url b::after{animation:uncover 1.1s steps(19) .3s forwards}
-  .js .fp.is-on .https{animation:rise .6s var(--m-spring) 1.6s forwards}
+  .js .fc.is-on .url b::after{animation:uncover 1.1s steps(19) .3s forwards}
+  .js .fc.is-on .https{animation:rise .6s var(--m-spring) 1.6s forwards}
 }
 @keyframes pop{to{opacity:1;transform:none}}
 @keyframes sec-hl{0%,14%{transform:translate3d(0,0,0)}20%,34%{transform:translate3d(0,100%,0)}40%,54%{transform:translate3d(0,200%,0)}60%,74%{transform:translate3d(0,300%,0)}80%,94%{transform:translate3d(0,400%,0)}100%{transform:translate3d(0,0,0)}}
-@keyframes phone-sc{0%,30%{transform:translate3d(0,0,0)}55%,80%{transform:translate3d(0,-38%,0)}100%{transform:translate3d(0,0,0)}}
+@keyframes phone-sc{0%,30%{transform:translate3d(0,0,0)}55%,80%{transform:translate3d(0,calc(-100% + 122.9cqw + 48px),0)}100%{transform:translate3d(0,0,0)}}
 @keyframes trk-fill{0%{transform:scaleX(0)}25%,37%{transform:scaleX(.3333)}60%,70%{transform:scaleX(.6667)}95%,100%{transform:scaleX(1)}}
 @keyframes trk-van{0%{transform:translate3d(0,0,0)}25%,37%{transform:translate3d(33.33%,0,0)}60%,70%{transform:translate3d(66.67%,0,0)}95%,100%{transform:translate3d(100%,0,0)}}
 @keyframes tap{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:scale(2.4)}}
@@ -468,7 +562,9 @@ main>section{position:relative;overflow-x:clip}
 
 /* ---------- 4. made for Pakistan: 4 cards stack over each other as the page moves ---------- */
 .pk{background:var(--brown-50);padding-block:var(--sec)}
-.stk{display:grid;gap:clamp(18px,2.4vw,32px);--top:calc(var(--hdr-h) + 18px)}
+/* each card stays a moment on its own (--dwell) before the next one comes up over it; its words and pictures fade
+   while the next card's top is within 140px of its foot, so nothing is ever cut by the card coming over it */
+.stk{display:grid;--dwell:clamp(120px,26vh,300px);gap:calc(clamp(18px,2.4vw,32px) + var(--dwell));--top:calc(var(--hdr-h) + 18px)}
 .stk__c{position:sticky;top:calc(var(--top) + var(--i) * 16px);height:min(calc(100svh - var(--top) - 3 * 16px - 24px),620px);min-height:440px;border-radius:var(--r-xl);background:#fff;box-shadow:0 0 0 1px var(--line-sand),0 -14px 44px -26px rgba(11,23,48,.3);overflow:hidden;transform-origin:50% 0;transform:scale(calc(1 - var(--c,0) * .06))}
 .stk__c::after{content:"";position:absolute;inset:0;z-index:5;background:var(--navy-900);opacity:calc(var(--c,0) * .2);pointer-events:none}
 .stk__in{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);height:100%}
@@ -484,10 +580,12 @@ main>section{position:relative;overflow-x:clip}
 .chip--float{left:-26px;bottom:44px}
 .stk__c--sales .stk__vis{display:grid;grid-template-columns:1fr minmax(0,.72fr);gap:clamp(14px,2vw,28px);align-items:center}
 .zero{display:grid;gap:10px;align-content:center}
-.zero__n{display:flex;align-items:flex-start;font:800 clamp(110px,13vw,210px)/1 var(--f);letter-spacing:-.06em;color:#fff}
-.slot{display:block;height:1em;overflow:hidden}
+.zero__n{display:flex;align-items:flex-start;margin-bottom:.12em;font:800 clamp(110px,13vw,210px)/1 var(--f);letter-spacing:-.06em;color:#fff}
+/* the window is a little taller and wider than one digit, so no digit is ever cut at its edges; the number keeps .12em
+   free below it, so a rolling digit never passes over the line under it */
+.slot{display:block;height:1.24em;margin:-.12em -.04em -.12em -.04em;padding-inline:.04em;overflow:hidden;letter-spacing:0;font-variant-numeric:tabular-nums}
 .slot__s{display:flex;flex-direction:column;transform:translate3d(0,-90%,0)}
-.slot__s span{display:block;height:1em}
+.slot__s span{display:block;height:1.24em;line-height:1.24em}
 .zero__l{font:500 15px/1.4 var(--f);color:rgba(255,255,255,.76);max-width:20ch}
 .stk__ph--coins{height:calc(100% - 20px);border-radius:calc(var(--r-xl) - 14px)}
 .trk2{position:absolute;left:clamp(14px,2vw,26px);right:calc(clamp(14px,1.6vw,22px) + clamp(14px,2vw,26px));bottom:calc(clamp(14px,1.6vw,22px) + clamp(14px,2vw,26px));padding:16px 14px 14px;border-radius:20px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 16px 36px -14px rgba(11,23,48,.35)}
@@ -497,11 +595,8 @@ main>section{position:relative;overflow-x:clip}
 .trk2 i{position:relative;width:17px;height:17px;border-radius:50%;background:var(--navy-600);box-shadow:0 0 0 3px #fff}
 .marks--sm{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .marks--sm img{width:28px;height:28px}
-.chat--big{height:100%;padding:clamp(20px,3vw,44px);border-radius:calc(var(--r-xl) - 12px);background:#ece5dd;gap:14px;grid-template-rows:auto auto}
-.chat--big .bub--in{grid-row:1}
-.chat--big :is(.dots,.bub--out){grid-row:2;grid-column:1}
-.chat--big .dots{align-self:start}
-.chat--big .bub{font-size:clamp(15px,1.2vw,17px);max-width:78%;padding:12px 16px}
+.stk__wa{height:100%;display:grid;place-items:center;padding:clamp(16px,2vw,28px);border-radius:calc(var(--r-xl) - 12px);background:#d8eee2}
+.wa--big{--fs:14.5px;flex:none;width:min(100%,390px);height:100%;max-height:620px;border-radius:28px;box-shadow:0 0 0 6px #121821,0 40px 70px -30px rgba(11,23,48,.6)}
 @media (prefers-reduced-motion:no-preference){
   .js .stk__c--sales:not(.is-on) .slot__s{transform:translate3d(0,0,0)}
   .js .slot__s{transition:transform 2s cubic-bezier(.2,.75,.15,1) .25s}
@@ -512,15 +607,16 @@ main>section{position:relative;overflow-x:clip}
   .js .trk2 i{transform:scale(.4)}
   .js .stk__c--couriers.is-on .trk2 i{animation:dot-on .5s var(--m-spring) forwards;animation-delay:calc(.3s + var(--k) * .78s)}
   .js .stk__c--couriers.is-on .trk2 i::after{animation:dot-c .3s var(--m-ease) forwards;animation-delay:calc(.3s + var(--k) * .78s)}
-  .js .stk__c--wa.is-on .bub--in{animation:rise .6s var(--m-out) .3s forwards}
-  .js .stk__c--wa.is-on .dots{display:inline-flex;animation:dots-life 1.6s linear .9s both}
-  .js .stk__c--wa.is-on .dots i{animation:bounce .9s ease-in-out 2;animation-delay:calc(.9s + var(--j,0) * .15s)}
-  .js .stk__c--wa .dots i:nth-child(2){--j:1}.js .stk__c--wa .dots i:nth-child(3){--j:2}
-  .js .stk__c--wa.is-on .bub--out{animation:rise .6s var(--m-out) 2.55s forwards}
+  /* the photos: a slow zoom in as the card arrives, then a gentle drift while it stays */
+  .js .stk__ph img{transform:scale(1.2)}
+  .js .stk__c.is-on .stk__ph img{animation:ph-zoom 1.5s var(--m-out) forwards,ph-drift 12s ease-in-out 1.5s infinite alternate}
+  /* a card going under the next one lets its words and pictures fade, so nothing shows half cut */
+  .js .stk__c:not(:last-child) .stk__in{opacity:var(--f,1)}
 }
 @keyframes dot-on{to{transform:none}}
 @keyframes dot-c{to{opacity:0}}
-@keyframes dots-life{0%{opacity:0;transform:scale(.8)}12%,88%{opacity:1;transform:none}100%{opacity:0;transform:scale(.8)}}
+@keyframes ph-zoom{from{transform:scale(1.2)}to{transform:scale(1.05)}}
+@keyframes ph-drift{from{transform:scale(1.05)}to{transform:scale(1.12) translate3d(-1.6%,-1.2%,0)}}
 @keyframes bounce{0%,60%,100%{transform:none}30%{transform:translate3d(0,-4px,0)}}
 @media (max-width:899.98px){
   .stk__c{height:auto;min-height:0;max-height:none}
@@ -533,7 +629,10 @@ main>section{position:relative;overflow-x:clip}
   .zero__n{font-size:clamp(96px,30vw,150px)}
   .trk2{left:24px;right:24px;bottom:22px;padding:12px 10px 10px}
   .trk2 li{font-size:11px}
-  .chat--big{padding:18px}
+  /* bubbles wrap more on narrow phones, so the chat grows as the screen narrows: the whole talk always fits */
+  .stk__c--wa .stk__vis{height:max(min(560px,142vw),calc(1010px - 120vw))}
+  .stk__wa{padding:14px}
+  .wa--big{--fs:13.5px;width:100%;border-radius:22px;box-shadow:0 0 0 5px #121821}
 }
 
 /* ---------- 5. your store: the demo store builds itself; Try it changes it ---------- */
@@ -623,7 +722,14 @@ main>section{position:relative;overflow-x:clip}
 .plan--pop :is(.plan__per,.plan__subs){color:rgba(255,255,255,.74)}
 .plan--pop .plan__badge{background:var(--brown-300);color:var(--navy-900)}
 .plan--pop .was b{color:var(--brown-200)}
+.price .wrap{position:relative}
 .glance{margin-top:clamp(44px,5vw,72px)}
+/* hand-drawn arrows from each package to its column (home.js draws them where the packages sit in one row) */
+.links{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;display:none}
+.links.is-on{display:block}
+.lk{fill:none;stroke:var(--brown-500);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lk__l{stroke-dasharray:1;stroke-dashoffset:0}
+@media (min-width:1180px){.glance{margin-top:112px}}
 .glance .eyebrow{margin-bottom:16px}
 .glance__sc{overflow-x:auto;border-radius:22px;background:#fff;box-shadow:0 0 0 1px var(--line-sand);overscroll-behavior-x:contain}
 .glance__sc:focus-visible{outline-offset:2px}
@@ -652,6 +758,10 @@ main>section{position:relative;overflow-x:clip}
   .js .was s::after{animation:grow-x .5s var(--m-out) .25s backwards}
   .js .period__save svg{stroke-dashoffset:1}
   .js .period.is-in .period__save svg{transition:stroke-dashoffset 1.1s var(--m-ease) .5s;stroke-dashoffset:0}
+  .js .links .lk__l{stroke-dashoffset:1}
+  .js .links .lk__h{opacity:0}
+  .js .links.is-in .lk__l{transition:stroke-dashoffset 1.15s var(--m-ease) calc(var(--k) * 130ms);stroke-dashoffset:0}
+  .js .links.is-in .lk__h{transition:opacity .25s linear calc(var(--k) * 130ms + .95s);opacity:1}
 }
 @keyframes grow-x{from{transform:scaleX(0)}}
 @media (max-width:1179.98px){
@@ -679,7 +789,7 @@ main>section{position:relative;overflow-x:clip}
 .dev__ico .ico{width:19px;height:19px}
 .dev__list b{font:600 15.5px/1.2 var(--f);color:var(--navy-900)}
 .tag{margin-left:auto;padding:6px 10px;border-radius:999px;background:#fff;color:var(--brown-600);font:600 12px/1 var(--f);white-space:nowrap}
-.term{border-radius:24px;background:var(--navy-900);color:#e6ebf3;box-shadow:0 50px 100px -40px rgba(11,23,48,.55);overflow:hidden;--tbg:var(--navy-900)}
+.term{display:grid;grid-template-columns:minmax(0,1fr);border-radius:24px;background:var(--navy-900);color:#e6ebf3;box-shadow:0 50px 100px -40px rgba(11,23,48,.55);overflow:hidden;--tbg:var(--navy-900)}
 .term__bar{display:flex;align-items:center;gap:14px;padding:11px 12px 11px 16px;border-bottom:1px solid rgba(255,255,255,.09)}
 .term__dots{display:flex;gap:6px}
 .term__dots i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.2)}
@@ -691,23 +801,30 @@ main>section{position:relative;overflow-x:clip}
 .term__copy{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 13px;border-radius:999px;font:500 13px/1 var(--f);color:rgba(255,255,255,.86);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);transition:background-color .2s;flex:none}
 .term__copy:hover{background:rgba(255,255,255,.08)}
 .term__copy .ico{width:15px;height:15px}
-.term__pane{min-height:310px;padding:24px 24px 28px;overflow-x:auto;font:400 13.5px/1.8 var(--mono);color:#e1e7f1;tab-size:2}
+/* the three panes share one cell, so the box keeps the tallest pane's height on every tab (no jump, no empty space) */
+.term__pane{grid-area:2/1;padding:24px 24px 28px;overflow-x:auto;font:400 13.5px/1.8 var(--mono);color:#e1e7f1;tab-size:2;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.24) transparent}
+.term__pane[hidden]{display:block!important;visibility:hidden}
+.term__pane::-webkit-scrollbar{height:8px}
+.term__pane::-webkit-scrollbar-thumb{border-radius:8px;background:rgba(255,255,255,.24)}
+.term__pane::-webkit-scrollbar-track{background:transparent}
 .term__pane:focus-visible{outline-offset:-4px}
 .term__pane code{display:block;font:inherit}
 .tl{position:relative;display:block;width:max-content;min-width:100%;white-space:pre}
+.tl--type{overflow:hidden}
 .tl--gap{height:.9em}
 .c-cm{color:#93a0b8}
 .c-st{color:var(--brown-200)}
 @media (prefers-reduced-motion:no-preference){
-  .js .term .tl--type::after{content:"";position:absolute;top:0;bottom:0;left:0;right:-4px;background:var(--tbg);border-left:2px solid var(--brown-300)}
-  .js .term.is-in .tl--type::after{animation:type calc(var(--n) * 24ms) steps(var(--n)) var(--d) forwards,caret-off .01s linear calc(var(--d) + var(--n) * 24ms + .12s) forwards}
-  .js .term.is-in .tl--last::after{animation:type calc(var(--n) * 24ms) steps(var(--n)) var(--d) forwards,blink-caret 1s steps(1) calc(var(--d) + var(--n) * 24ms) infinite}
+  .js .term .tl--type::after{content:"";position:absolute;top:0;bottom:0;left:0;right:-4px;background:var(--tbg);border-left:2px solid transparent}
+  .js .term.is-in .tl--type::after{animation:type calc(var(--n) * 20ms) steps(var(--n)) var(--d) forwards,caret-off .01s linear calc(var(--d) + var(--n) * 20ms + .1s) forwards}
+  .js .term.is-in .tl--last::after{animation:type calc(var(--n) * 20ms) steps(var(--n)) var(--d) forwards,blink-caret 1s steps(1) calc(var(--d) + var(--n) * 20ms) infinite}
   .js .term .tl--rise{opacity:0;transform:translate3d(0,6px,0)}
   .js .term.is-in .tl--rise{animation:rise .5s var(--m-out) var(--d) forwards}
 }
-@keyframes type{to{transform:translate3d(calc(var(--n) * 1ch),0,0)}}
-@keyframes caret-off{to{border-left-color:transparent}}
-@keyframes blink-caret{50%{border-left-color:transparent}}
+/* the caret shows only on the line being typed: it lights with the line (no fill before it starts) */
+@keyframes type{from{border-left-color:var(--brown-300)}to{transform:translate3d(calc(var(--n) * 1ch),0,0);border-left-color:var(--brown-300)}}
+@keyframes caret-off{from,to{border-left-color:transparent}}
+@keyframes blink-caret{0%{border-left-color:var(--brown-300)}50%{border-left-color:transparent}}
 @media (prefers-reduced-motion:no-preference){.js .term.is-off .tl--last::after{animation-play-state:paused!important}}
 
 /* ---------- 8. questions ---------- */
@@ -742,8 +859,9 @@ main>section{position:relative;overflow-x:clip}
 .close{z-index:1;isolation:isolate;overflow:hidden;background:var(--navy-900);color:#fff;border-radius:0 0 var(--r-xl) var(--r-xl);padding-block:clamp(96px,11vw,170px);text-align:center}
 .close__bg{position:absolute;inset:0;z-index:-1;overflow:hidden}
 .close__bg picture{width:100%;height:100%}
-.close__img{width:100%;height:100%;object-fit:cover}
-.close__bg::after{content:"";position:absolute;inset:0;background:var(--navy-900);opacity:.86}
+/* the photo at 14% over the navy is the same as a 86% navy veil over it; a separate veil and the moving photo were
+   clipped 1 device px apart on 2.625x phones, a light line at the foot */
+.close__img{width:100%;height:100%;object-fit:cover;opacity:.14}
 .close__in{display:grid;justify-items:center;gap:24px}
 .close__mark{width:clamp(56px,5.4vw,80px);height:auto;color:#fff;overflow:visible}
 .mk{fill:currentColor;stroke:currentColor;stroke-width:22;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0;stroke-opacity:0}
@@ -758,18 +876,19 @@ main>section{position:relative;overflow-x:clip}
   .js .close__mark .mk{transition:stroke-dashoffset 1.7s cubic-bezier(.65,0,.35,1) .1s,fill-opacity .6s linear 1.45s,stroke-opacity .5s linear 2s}
 }
 
-/* ---------- footer: the page lifts off it on desktop ---------- */
+/* ---------- footer: a slow film under a navy veil, the lists, then the big Aghaz mark rising; the page lifts off it on
+   desktop when it fits the screen (motion.js sizes the mark so it does) ---------- */
 .curtain{position:relative;pointer-events:none}
-.ftr{position:relative;background:var(--ftr);color:rgba(255,255,255,.74);padding:clamp(56px,6vw,96px) 0 calc(28px + env(safe-area-inset-bottom))}
+.ftr{position:relative;isolation:isolate;overflow:hidden;background:var(--ftr);color:rgba(255,255,255,.74);padding:clamp(56px,6vw,92px) 0 calc(28px + env(safe-area-inset-bottom))}
 .ftr.is-curtain{position:fixed;left:0;right:0;bottom:0;z-index:0}
-.ftr__in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:clamp(32px,5vw,80px)}
-.ftr__brand{display:grid;gap:18px;align-content:start;justify-items:start}
-.ftr__logo{color:#fff;border-radius:8px}
-.ftr__logo .logo{width:124px}
-.ftr__brand p{font:400 15px/1.5 var(--f);max-width:24ch}
+.ftr__bg{position:absolute;inset:0;z-index:-1;overflow:hidden;background:var(--ftr)}
+.ftr__vid{width:100%;height:100%;object-fit:cover}
+.ftr__bg::after{content:"";position:absolute;inset:0;background:rgba(6,13,29,.8)}
+.ftr__top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px 40px;flex-wrap:wrap;margin-bottom:clamp(40px,4.6vw,68px)}
+.ftr__say{font:800 clamp(34px,4.2vw,62px)/1.02 var(--f);letter-spacing:-.045em;color:#fff;max-width:15ch;text-wrap:balance}
 .social{display:flex;gap:8px}
-.social a{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);color:#fff;transition:background-color .2s}
-.social a:hover{background:rgba(255,255,255,.1)}
+.social a{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:#fff;transition:background-color .2s,color .2s}
+.social a:hover{background:#fff;color:var(--navy-900)}
 .social .ico{width:19px;height:19px}
 .ftr__cols{display:grid;grid-template-columns:repeat(4,minmax(0,.8fr)) minmax(0,1.3fr);gap:24px}
 .fcol summary{display:block;list-style:none;margin-bottom:16px;font:600 14.5px/1.2 var(--f);color:#fff;cursor:default}
@@ -780,17 +899,26 @@ main>section{position:relative;overflow-x:clip}
 .fcol a:hover{color:#fff}
 .fcol--talk a,.fcol__addr{display:inline-flex;align-items:flex-start;gap:9px}
 .fcol--talk .ico{width:17px;height:17px;margin-top:1px;color:var(--brown-300)}
-/* tablets: the logo block takes its own row, so the five lists get the full width (the email fits) */
-@media (min-width:768px) and (max-width:1023.98px){.ftr__in{grid-template-columns:1fr}}
 .fcol__addr{font:400 14px/1.5 var(--f)}
+/* the big mark: full width (motion.js may narrow it with --mw so the footer fits the screen); it rises out of its mask */
+.ftr__big{display:flex;justify-content:center;margin-top:clamp(44px,5vw,76px);padding-block:8px;overflow:hidden}
+.ftr__mark{display:block;width:var(--mw,100%);max-width:100%;color:#fff;border-radius:14px;transition:color .4s}
+.ftr__mark .logo{width:100%}
+.ftr__mark:hover{color:var(--brown-200)}
 /* the rule spans the content, like the lists above it (not the padded box) */
-.ftr__base{display:flex;align-items:center;justify-content:space-between;gap:18px 28px;flex-wrap:wrap;margin-top:clamp(44px,5vw,72px);padding-top:24px;width:calc(100% - 2 * var(--pad));max-width:calc(var(--wrap) - 2 * var(--pad));padding-inline:0;border-top:1px solid rgba(255,255,255,.1);font:500 12.5px/1.4 var(--f);letter-spacing:.03em}
+.ftr__base{display:flex;align-items:center;justify-content:space-between;gap:18px 28px;flex-wrap:wrap;margin-top:clamp(20px,2.4vw,32px);padding-top:22px;width:calc(100% - 2 * var(--pad));max-width:calc(var(--wrap) - 2 * var(--pad));padding-inline:0;border-top:1px solid rgba(255,255,255,.12);font:500 12.5px/1.4 var(--f);letter-spacing:.03em}
 .pays{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pays img{width:64px;height:40px;border-radius:8px;background:#fff}
 .pays__bank{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 13px;border-radius:8px;background:#fff;color:var(--navy-900);font:600 12.5px/1 var(--f);letter-spacing:0}
 .pays__bank .ico{width:15px;height:15px}
+@media (prefers-reduced-motion:no-preference){
+  .js .ftr__mark .logo{transform:translate3d(0,108%,0);transition:transform 1.4s var(--m-out)}
+  .js .ftr__big.is-in .ftr__mark .logo{transform:none}
+  .js .ftr__say{opacity:0;transform:translate3d(0,24px,0);transition:opacity .7s var(--m-ease),transform .9s var(--m-out)}
+  .js .ftr.is-in .ftr__say{opacity:1;transform:none}
+}
 @media (max-width:767.98px){
-  .ftr__in{grid-template-columns:1fr}
+  .ftr__top{align-items:flex-start;flex-direction:column}
   .ftr__cols{grid-template-columns:1fr;gap:0}
   .fcol{border-bottom:1px solid rgba(255,255,255,.12)}
   .fcol:first-child{border-top:1px solid rgba(255,255,255,.12)}
@@ -800,6 +928,7 @@ main>section{position:relative;overflow-x:clip}
   .fcol[open] .fcol__i::before{transform:translate3d(0,4px,0) rotate(-135deg)}
   .fcol ul{padding:0 0 20px}
   .ftr{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+  .ftr__big{margin-top:36px}
   .ftr__base{flex-direction:column;align-items:flex-start}
 }
 
@@ -823,9 +952,10 @@ main>section{position:relative;overflow-x:clip}
   .brand .more{order:3}
   .asks__head{position:static}
   .dev__grid .term{order:2}
+  .term{box-shadow:0 24px 40px -20px rgba(11,23,48,.45)} /* fades out inside the 56px below it, so the questions never cut it */
 }
 @media (max-width:699.98px){
-  .fp{padding:20px}
+  .fc{padding:20px}
   .dm{padding:14px}
   .phone{width:50%;border-width:4px;border-radius:18px}
   .phone__grid span{white-space:nowrap}
@@ -839,9 +969,10 @@ main>section{position:relative;overflow-x:clip}
   .seg button{padding:0 12px}
   .term__bar{flex-wrap:wrap;padding:10px 10px 10px 14px}
   .term__dots{display:none}
-  .term__tabs{order:2;flex-basis:100%;margin:0 -4px}
+  .term__tabs{order:2;flex-basis:calc(100% + 8px);margin:0 -4px}
+  .term__tabs button{padding:0 11px} /* the 3 tabs fit in one row from 360 wide */
   .term__copy{order:1}
-  .term__pane{font-size:12.5px;padding:18px 18px 22px;min-height:280px}
+  .term__pane{font-size:12.5px;padding:18px 18px 22px}
   .qa__a{padding-right:0}
   .close__h{font-size:clamp(46px,13.5vw,64px)}
 }
@@ -854,9 +985,7 @@ main>section{position:relative;overflow-x:clip}
     .js .hero__top{animation:top-lift linear both;animation-timeline:--scene;animation-range:exit-crossing 0% exit-crossing 30%}
     .js .hero__ph--l{animation:ph-in 1.2s var(--m-out) .8s backwards,ph-l linear both;animation-timeline:auto,--scene;animation-range:normal,exit-crossing 0% exit-crossing 60%}
     .js .hero__ph--r{animation:ph-in 1.2s var(--m-out) .8s backwards,ph-r linear both;animation-timeline:auto,--scene;animation-range:normal,exit-crossing 0% exit-crossing 60%}
-    .js .tour.is-pin .tour__track{animation:tour-x linear both;animation-timeline:--scene;animation-range:contain 0% contain 100%}
-    .js .tour.is-pin .tour__bar span{animation:bar-x linear both;animation-timeline:--scene;animation-range:contain 0% contain 100%}
-    .js .tour.is-pin .tour__head{animation:head-out linear both;animation-timeline:--scene;animation-range:contain 0% contain 20%}
+    .js .film__frame{animation:film-in linear both;animation-timeline:--scene;animation-range:entry 0% cover 50%}
     .js .close__img{animation:close-px linear both;animation-timeline:--scene}
   }
 }
@@ -869,59 +998,62 @@ main>section{position:relative;overflow-x:clip}
     .js .stk.is-sda{view-timeline:--stk block;view-timeline-inset:0}
     .js .stk.is-sda>:not(:last-child){animation:stk-sink linear forwards;animation-timeline:--stk;animation-range:exit-crossing var(--rs) exit-crossing var(--re)}
     .js .stk.is-sda>:not(:last-child)::after{animation:stk-dim linear forwards;animation-timeline:--stk;animation-range:exit-crossing var(--rs) exit-crossing var(--re)}
+    .js .stk.is-sda>:not(:last-child) .stk__in{animation:stk-fade linear forwards;animation-timeline:--stk;animation-range:exit-crossing calc(var(--rs) - 140px) exit-crossing var(--rs)}
   }
 }
 @keyframes stk-sink{from{transform:none}to{transform:scale(.94)}}
-@keyframes stk-dim{from{opacity:0}to{opacity:.2}}
+@keyframes stk-dim{from{opacity:0}to{opacity:.3}}
+@keyframes stk-fade{from{opacity:1}to{opacity:0}}
+@keyframes film-in{from{transform:scale(.62)}to{transform:none}}
 @keyframes dash-flat{from{transform:rotateX(var(--tilt)) scale(.92)}to{transform:rotateX(0deg) scale(1)}}
 @keyframes top-lift{to{transform:translate3d(0,-70px,0);opacity:0}}
 @keyframes ph-l{to{transform:translate3d(0,-150px,0)}}
 @keyframes ph-r{to{transform:translate3d(0,-80px,0)}}
-@keyframes tour-x{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(var(--travel,0px) * -1),0,0)}}
-@keyframes bar-x{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes head-out{to{opacity:0;transform:translate3d(-40px,0,0)}}
 @keyframes close-px{from{transform:translate3d(0,-7%,0) scale(1.16)}to{transform:translate3d(0,7%,0) scale(1.16)}}
 
 /* below the fold: the long sections skip their layout (and the shaping of their text, the main cost) until they come near
    the screen, so a phone's first load is light. The sizes are measured guesses, so the scrollbar barely moves; a Back
    visit lays them all out first (motion.js adds .is-restore) so it lands exactly where it left. The hero and the works
-   row stay as they are (on or near the screen at load). The tour skips only under 1024px, where it is a swipe row that
-   nothing measures (pinned, home.js measures its track at once); the stack measures itself when near (home.js). */
-.pk,.brand,.price,.dev,.asks,.close{content-visibility:auto}
+   row and the film stay as they are (on or near the screen at load); the stack measures itself when near (home.js). */
+.feat,.pk,.brand,.price,.dev,.asks,.close{content-visibility:auto}
 /* placeholder heights = the real content height without padding (measured 16 Dec at 1536x810, 820x1180, 390x844),
    so the page length and scrollbar barely change as sections lay out */
-.pk{contain-intrinsic-block-size:auto 2817px}
+.feat{contain-intrinsic-block-size:auto 1942px}
+.pk{contain-intrinsic-block-size:auto 3449px}
 .brand{contain-intrinsic-block-size:auto 734px}
-.price{contain-intrinsic-block-size:auto 1301px}
+.price{contain-intrinsic-block-size:auto 1341px}
 .dev{contain-intrinsic-block-size:auto 553px}
 .asks{contain-intrinsic-block-size:auto 787px}
 .close{contain-intrinsic-block-size:auto 534px}
 @media (max-width:1023.98px){
-  .tour{content-visibility:auto;contain-intrinsic-block-size:auto 799px}
-  .pk{contain-intrinsic-block-size:auto 2095px}
+  .feat{contain-intrinsic-block-size:auto 2681px}
+  .pk{contain-intrinsic-block-size:auto 3213px}
   .brand{contain-intrinsic-block-size:auto 1213px}
   .price{contain-intrinsic-block-size:auto 1234px}
-  .dev{contain-intrinsic-block-size:auto 856px}
+  .dev{contain-intrinsic-block-size:auto 804px}
   .asks{contain-intrinsic-block-size:auto 958px}
   .close{contain-intrinsic-block-size:auto 380px}
 }
 /* the footer only where it sits in the flow (no curtain) */
-@media (max-width:899.98px){.ftr{content-visibility:auto;contain-intrinsic-block-size:auto 477px}}
+@media (max-width:899.98px){.ftr{content-visibility:auto;contain-intrinsic-block-size:auto 648px}}
 @media (max-width:699.98px){
-  .tour{contain-intrinsic-block-size:auto 789px}
-  .pk{contain-intrinsic-block-size:auto 1783px}
+  .feat{contain-intrinsic-block-size:auto 4551px}
+  .pk{contain-intrinsic-block-size:auto 2767px}
   .brand{contain-intrinsic-block-size:auto 1519px}
   .price{contain-intrinsic-block-size:auto 1496px}
-  .dev{contain-intrinsic-block-size:auto 892px}
+  .dev{contain-intrinsic-block-size:auto 843px}
   .asks{contain-intrinsic-block-size:auto 1008px}
   .close{contain-intrinsic-block-size:auto 390px}
-  .ftr{contain-intrinsic-block-size:auto 667px}
+  .ftr{contain-intrinsic-block-size:auto 786px}
 }
-.is-restore :is(.tour,.pk,.brand,.price,.dev,.asks,.close,.ftr){content-visibility:visible}
+.is-restore :is(.feat,.pk,.brand,.price,.dev,.asks,.close,.ftr){content-visibility:visible}
 /* no hairline between sections: content-visibility clips a section to whole pixels, so at a half-pixel edge (some
    phones, Windows zoom) the dark page colour showed through as a thin line. Each section paints its own colour 2px past
-   its foot (1px left a trace at 2.625x), and the next section covers it. (Not on the works row or the hero: they sit
-   above their neighbours.) */
-.tour{box-shadow:0 2px 0 var(--navy-900)}
+   its foot (1px left a trace at 2.625x), and the next section covers it. The works row sits above the film, so its
+   2px simply covers the film's top edge (a hairline showed there at 125% zoom). The hero too: at 125% zoom its last row
+   showed the page colour. */
+.feat{box-shadow:0 2px 0 var(--navy-900)}
+.hero,.works,.film{box-shadow:0 2px 0 #fff}
 .pk,.price{box-shadow:0 2px 0 var(--brown-50)}
 .brand,.dev,.asks{box-shadow:0 2px 0 #fff}
+@media (max-width:359.98px){.term__tabs button{padding:0 8px;font-size:12px}}

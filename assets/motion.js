@@ -30,7 +30,7 @@
   addEventListener('load', remeasure);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
 
-  /* ---------- arriving: a refresh starts at the top (the pinned tour never jumps while pictures settle);
+  /* ---------- arriving: a refresh starts at the top (nothing jumps while pictures settle);
      Back returns to where you were. The head script switched the browser's own restore off. ---------- */
   const yKey = 'aghaz-y:' + location.pathname;
   addEventListener('pagehide', () => { try { sessionStorage.setItem(yKey, String(Math.round(scrollY))); } catch (e) { /* private mode */ } });
@@ -39,9 +39,9 @@
     let y0 = 0; try { y0 = +sessionStorage.getItem(yKey) || 0; } catch (e) { /* private mode */ }
     if (y0 > 0) {
       root.classList.add('is-restore'); // lay out the skipped sections first, so the old spot is exact
-      /* the pinned tour gets its full height only from the first measure (a frame later, at times after load), and
-         the browser's scroll anchoring moves the spot when it grows: so the spot goes back after every measure, until
-         the page has settled (1.5 s after load) or the visitor moves */
+      /* measures can still change heights a frame later (at times after load), and the browser's scroll anchoring
+         moves the spot when they do: so the spot goes back after every measure, until the page has settled (1.5 s after
+         load) or the visitor moves */
       let until = Infinity;
       ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(t => addEventListener(t, () => { settle = null; }, { once: true, passive: true }));
       addEventListener('load', () => { until = performance.now() + 1500; }, { once: true });
@@ -72,20 +72,56 @@
       const r = row(en.target);
       (r ? Array.from(r.children).filter(c => c.classList.contains('rv')) : [en.target])
         .forEach(el => { el.classList.add('is-in'); seen.unobserve(el); });
-    }), { rootMargin: '0px 0px -8% 0px', threshold: .12 });
+    }), { rootMargin: '0px 0px -4% 0px', threshold: .06 });
     rvs.forEach(el => seen.observe(el));
   }
 
-  /* ---------- curtain: on desktop the page lifts off the footer when the footer fits the screen ---------- */
-  const foot = $('[data-foot]'), curtain = $('[data-curtain]');
+  /* ---------- curtain: on desktop the page lifts off the footer when the footer fits the screen. The big Aghaz mark
+     gives way (down to 55% of its width) so the footer fits; on a short screen it keeps its size and the footer simply
+     follows the page ---------- */
+  const foot = $('[data-foot]'), curtain = $('[data-curtain]'), mark = foot && $('[data-bigmark]', foot);
   const curtained = () => !!(curtain && curtain.classList.contains('is-on'));
   if (curtain && foot) {
     measures.unshift(() => {
-      const fh = foot.offsetHeight, on = !small.matches && fh < innerHeight - 40;
+      const room = innerHeight - 40;
+      if (mark) mark.style.removeProperty('--mw');
+      let fh = foot.offsetHeight;
+      if (mark && !small.matches && fh >= room) {
+        const mw = mark.offsetWidth, mh = mark.offsetHeight, need = fh - room + 2;
+        if (mh > 0 && need < mh * .45) { mark.style.setProperty('--mw', Math.floor(mw * (1 - need / mh)) + 'px'); fh = foot.offsetHeight; }
+      }
+      const on = !small.matches && fh < room;
       curtain.classList.toggle('is-on', on); foot.classList.toggle('is-curtain', on);
       curtain.style.height = on ? fh + 'px' : '';
     });
     if ('ResizeObserver' in window) new ResizeObserver(remeasure).observe(foot);
+  }
+
+  /* ---------- the footer: its words rise once it shows (as the page lifts, when curtained) and the big mark once a
+     third of it shows; its film plays only while the footer shows ---------- */
+  if (foot) {
+    const vid = $('[data-bgvid]', foot), big = mark && mark.parentElement;
+    let fSeen = false, cSeen = false, bSeen = false;
+    const fsync = () => {
+      const cur = curtained(), on = cur ? cSeen : fSeen;
+      if (on) foot.classList.add('is-in');
+      if (big && (cur ? cSeen : bSeen)) big.classList.add('is-in');
+      if (!vid || calm) return;
+      if (on) { if (vid.preload !== 'auto') vid.preload = 'auto'; const pr = vid.play(); if (pr && pr.catch) pr.catch(() => {}); }
+      else if (!vid.paused) vid.pause();
+    };
+    if (calm || !IO) { foot.classList.add('is-in'); if (big) big.classList.add('is-in'); }
+    if (IO) {
+      const fio = new IntersectionObserver(es => {
+        es.forEach(en => {
+          if (en.target === foot) fSeen = en.isIntersecting;
+          else if (en.target === big) bSeen = en.intersectionRatio >= .33;
+          else cSeen = en.isIntersecting;
+        });
+        fsync();
+      }, { rootMargin: '0px 0px -8% 0px', threshold: [0, .33] });
+      fio.observe(foot); if (curtain) fio.observe(curtain); if (big) fio.observe(big);
+    }
   }
   if ('ResizeObserver' in window) {
     let bh = 0;
