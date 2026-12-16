@@ -2,7 +2,8 @@
    Shared: the period switch (every price rolls like an odometer, the sign-up links carry the period, the row of that
    period's saving lights up), the "i" tips and the WhatsApp ways. Each look's own parts: 1 folds its groups, keeps a
    slim bar with the names under the header and picks a package by chip on phones; 2 is the package picker; 3 the
-   fit sliders; 5 the rows that open and the sheet with the whole table. Builds on window.AghazMotion (motion.js). */
+   fit sliders; 4 the bar under the header, and on phones the tabs, swipe cards and buy bar; 5 the rows that open and
+   the sheet with the whole table. Builds on window.AghazMotion (motion.js). */
 (() => {
   const sec = document.querySelector('.pl[data-look]');
   if (!sec) return;
@@ -24,6 +25,8 @@
     ? `<span class="od" style="--n:${zero ? 0 : ch};--q:${q++}"><span class="od__s">${'0123456789'.split('').map(d => `<span>${d}</span>`).join('')}</span></span>`
     : `<span class="od__c">${ch}</span>`)).join(''); };
   const segs = $$('[data-lperiod]', sec);
+  // parts a look moves out of the section (look 4's buy bar lives on <body>) still follow the period
+  const all = q => [sec, ...$$('[data-pl-part]')].flatMap(r => $$(q, r));
   const setPeriod = p => {
     if (sec.dataset.pd === p) return;
     sec.dataset.pd = p;
@@ -31,15 +34,15 @@
       const on = b.dataset.v === p; b.setAttribute('aria-pressed', String(on)); if (on) seg.style.setProperty('--i', i);
     }));
     const fresh = [];
-    $$('[data-odo]', sec).forEach(v => {
+    all('[data-odo]').forEach(v => {
       const val = v.dataset[p] || '', ds = $$('.od', v), dg = digitsOf(val);
       if (ds.length === dg.length) ds.forEach((d, i) => d.style.setProperty('--n', dg[i]));
       else { v.innerHTML = odo(val, true); fresh.push([v, dg]); }
     });
     if (fresh.length) { void sec.offsetWidth; fresh.forEach(([v, dg]) => $$('.od', v).forEach((d, i) => d.style.setProperty('--n', dg[i]))); }
-    $$('[data-p]', sec).forEach(s => { s.hidden = s.dataset.p !== p; });
-    $$('[data-per]', sec).forEach(s => { s.hidden = p === 'm'; });
-    $$('a[data-href]', sec).forEach(a => { a.href = a.dataset.href + '&period=' + p; });
+    all('[data-p]').forEach(s => { s.hidden = s.dataset.p !== p; });
+    all('[data-per]').forEach(s => { s.hidden = p === 'm'; });
+    all('a[data-href]').forEach(a => { a.href = a.dataset.href + '&period=' + p; });
   };
   segs.forEach(seg => seg.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) setPeriod(b.dataset.v); }));
 
@@ -195,6 +198,83 @@
     fit();
     const c0 = cards[+l3.dataset.fit]; // phones: the fitting card starts in view in its row
     if (c0 && row.scrollWidth > row.clientWidth + 1) row.scrollLeft = c0.getBoundingClientRect().left - row.getBoundingClientRect().left - (parseFloat(getComputedStyle(row).paddingLeft) || 0);
+  }
+
+  /* ---------- 4. light stage: wide screens keep a bar with the names, prices and buttons under the header while the
+     table is read; phones and tablets pick a package by tab or by swiping its card, see its column (what changed
+     lights up) and keep its price and button at the bottom of the screen ---------- */
+  const l4 = $('[data-l4]', sec);
+  if (l4) {
+    const big = matchMedia('(min-width: 1280px)');
+    const hdrH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 72;
+    const grid = $('.l4-grid', l4), head = $('.l4-h', l4), row = $('.l4-cards', l4), cards = $$('.l4-card', row);
+    const bar = $('.l4-tabs', l4), seg = $('.seg', bar), tabs = $$('button[data-show]', bar), buy = $('.l4-buy', l4);
+    if (buy) { buy.setAttribute('data-pl-part', ''); document.body.appendChild(buy); } // fixed to the screen, so no moving parent may carry it
+    const rows = $$('.l4-r:not(.l4-r--h):not(.l4-r--g)', grid).map(r => [r, $$('.l4-v', r)]);
+    let cur = +l4.dataset.show || 0, lock = false, lockT = 0, sq = 0;
+    const flash = (a, b) => { // one column shows: the rows whose answer changed light up for a moment
+      if (calm.matches || big.matches) return;
+      const lit = [];
+      rows.forEach(([r, vs]) => {
+        r.classList.remove('is-up', 'is-down');
+        if (vs[a] && vs[b] && vs[a].textContent !== vs[b].textContent) lit.push([r, $('.no', vs[b]) ? 'is-down' : 'is-up']);
+      });
+      if (lit.length) { void grid.offsetWidth; lit.forEach(([r, c]) => r.classList.add(c)); }
+    };
+    const centre = i => cards[i].offsetLeft - (row.clientWidth - cards[i].offsetWidth) / 2;
+    const show = (i, from) => {
+      if (i !== cur) {
+        const old = cur; cur = i;
+        l4.dataset.show = i; if (buy) buy.dataset.show = i;
+        tabs.forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.show === i)));
+        seg.style.setProperty('--i', i);
+        flash(old, i);
+      }
+      if (from === 'swipe' || row.scrollWidth <= row.clientWidth + 1) return;
+      lock = true; clearTimeout(lockT); lockT = setTimeout(() => { lock = false; }, 900);
+      row.scrollTo({ left: centre(i), behavior: calm.matches || from === 'init' ? 'instant' : 'smooth' });
+    };
+    tabs.forEach(b => b.addEventListener('click', () => show(+b.dataset.show)));
+    // keyboard: a card whose button takes focus comes to the middle and becomes the package shown
+    row.addEventListener('focusin', e => { const c = e.target.closest('.l4-card'); if (c && !big.matches) show(cards.indexOf(c)); });
+    // a swipe through the cards moves the tabs with it
+    row.addEventListener('scroll', () => {
+      if (lock || sq) return;
+      sq = requestAnimationFrame(() => {
+        sq = 0;
+        const mid = row.scrollLeft + row.clientWidth / 2;
+        let best = cur, d = Infinity;
+        cards.forEach((c, k) => { const m = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (m < d) { d = m; best = k; } });
+        if (best !== cur) show(best, 'swipe');
+      });
+    }, { passive: true });
+    row.addEventListener('scrollend', () => { lock = false; clearTimeout(lockT); });
+    show(cur, 'init'); // Growth starts in the middle
+    big.addEventListener('change', () => { if (!big.matches) requestAnimationFrame(() => show(cur, 'init')); });
+    // the tabs get a soft edge once they stick under the header
+    if ('IntersectionObserver' in window) {
+      const s = document.createElement('i'); s.className = 'l4-tabs__s'; s.setAttribute('aria-hidden', 'true'); bar.before(s);
+      new IntersectionObserver(([en]) => bar.classList.toggle('is-stuck', !en.isIntersecting && en.boundingClientRect.top < innerHeight / 2),
+        { rootMargin: `-${Math.round(hdrH()) + 1}px 0px 0px 0px` }).observe(s);
+    }
+    // wide: the bar shows once the cards' buttons go under the header, until the table ends. Phones and tablets: the
+    // buy bar shows once the cards have gone, until the table ends
+    let a = Infinity, z = -Infinity, cb = Infinity, hh = 72, mOn = false, bOn = false;
+    if (M.measures && M.subs) {
+      M.measures.push(() => {
+        const y = scrollY; hh = hdrH();
+        a = head.getBoundingClientRect().bottom + y;
+        z = grid.getBoundingClientRect().bottom + y;
+        cb = row.getBoundingClientRect().bottom + y;
+      });
+      M.subs.push(y => {
+        const m = big.matches && y + hh + 30 > a && y + hh + 140 < z;
+        if (m !== mOn) { mOn = m; l4.classList.toggle('is-mini', m); }
+        const b = !big.matches && y + hh + 60 > cb && y + innerHeight < z + 120;
+        if (b !== bOn) { bOn = b; if (buy) buy.classList.toggle('is-on', b); document.documentElement.classList.toggle('l4-buy-on', b); }
+      });
+      if (M.remeasure) M.remeasure();
+    }
   }
 
   /* ---------- 5. receipt rows: one open at a time; the sheet holds the whole table ---------- */

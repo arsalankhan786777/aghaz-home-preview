@@ -119,8 +119,7 @@
     });
   }
 
-  /* ---------- the phone's browser bar takes the colour of the section under it; on screens with a mouse the page's
-     scrollbar does too (a class on <html>, so only the bar repaints) ---------- */
+  /* ---------- the phone's browser bar takes the colour of the section under it ---------- */
   const meta = $('meta[name="theme-color"]'), tcs = $$('[data-tc]');
   if (meta && tcs.length && IO) {
     const io = new IntersectionObserver(es => es.forEach(en => {
@@ -128,18 +127,51 @@
     }), { rootMargin: '0px 0px -94% 0px' });
     tcs.forEach(el => io.observe(el));
   }
-  if (tcs.length && IO && matchMedia('(hover:hover) and (pointer:fine)').matches) {
-    const SB = { '#0b1730': 'sb-navy', '#f7f1ec': 'sb-sand', '#060d1d': 'sb-ftr' }, root = document.documentElement;
-    let cur = '';
-    const io = new IntersectionObserver(es => es.forEach(en => {
-      if (!en.isIntersecting) return;
-      const c = SB[en.target.dataset.tc] || '';
-      if (c === cur) return;
-      if (cur) root.classList.remove(cur);
-      if (c) root.classList.add(c);
-      cur = c;
-    }), { rootMargin: '-50% 0px -49% 0px' }); // the section in the middle of the screen
-    tcs.forEach(el => io.observe(el));
+  /* ---------- the page's scrollbar on screens with a mouse: the browser's own bar is hidden (aghaz.css, html.has-sb)
+     and a slim thumb floats at the right edge, dark on light grounds and light on the navy ones, so no strip of one
+     colour runs down past sections of another. Drag it, or click the edge to go to that spot ---------- */
+  if (fine) {
+    const bar = document.createElement('div'), th = document.createElement('i');
+    bar.className = 'sb'; th.className = 'sb__t'; bar.setAttribute('aria-hidden', 'true'); bar.appendChild(th);
+    document.body.appendChild(bar); root.classList.add('has-sb');
+    const dark = c => { const m = (c || '').match(/[\d.]+/g); if (!m || (m.length > 3 && +m[3] < .5)) return false; return .2126 * m[0] + .7152 * m[1] + .0722 * m[2] < 90; };
+    let max = 1, room = 1, h = 40, grounds = [], drag = null;
+    const place = y => {
+      const t = 4 + clamp(y / max) * room;
+      th.style.transform = `translate3d(0,${t.toFixed(1)}px,0)`;
+      const mid = y + t + h / 2; // the thumb's middle, on the page
+      bar.classList.toggle('is-light', grounds.some(g => mid >= g[0] && mid < g[1]));
+    };
+    measures.push(() => {
+      const H = innerHeight, S = root.scrollHeight;
+      bar.hidden = S <= H + 1;
+      max = Math.max(1, S - H);
+      h = Math.max(40, Math.round(H * (H - 8) / S));
+      room = Math.max(1, H - 8 - h);
+      th.style.height = h + 'px';
+      // the navy grounds at the right edge: a section's own colour, or a full-width layer behind it (the hero)
+      grounds = [];
+      tcs.forEach(el => {
+        const r = el.getBoundingClientRect(), y0 = r.top + scrollY;
+        if (dark(getComputedStyle(el).backgroundColor)) { grounds.push([y0, y0 + r.height]); return; }
+        const b = getComputedStyle(el, '::before');
+        if (b.content !== 'none' && dark(b.backgroundColor) && (parseFloat(b.right) || 0) < 4) grounds.push([y0 + (parseFloat(b.top) || 0), y0 + r.height - (parseFloat(b.bottom) || 0)]);
+      });
+      place(scrollY);
+    });
+    subs.push(y => place(y));
+    th.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      e.preventDefault(); th.setPointerCapture(e.pointerId);
+      drag = { y: e.clientY, s: scrollY }; bar.classList.add('is-drag'); root.classList.add('is-sbdrag');
+    });
+    th.addEventListener('pointermove', e => { if (drag) scrollTo({ top: drag.s + (e.clientY - drag.y) * max / room, behavior: 'instant' }); });
+    const end = () => { drag = null; bar.classList.remove('is-drag'); root.classList.remove('is-sbdrag'); };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => th.addEventListener(t, end));
+    bar.addEventListener('pointerdown', e => {
+      if (e.target !== bar || e.button) return;
+      scrollTo({ top: clamp((e.clientY - 4 - h / 2) / room) * max, behavior: calm ? 'instant' : 'smooth' });
+    });
   }
 
   /* ---------- moving rows and the hero's order loop rest while off screen ---------- */

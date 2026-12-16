@@ -411,37 +411,39 @@
       if (focus) t.focus();
       clearTimeout(ct); if (label) label.textContent = 'Copy'; if (btn) btn.classList.remove('is-done');
     };
-    const stop = () => { if (list) list.classList.remove('is-auto'); };
+    // a pick by hand keeps the walk: it starts again from that pane, its line filling from the start
+    let walking = false;
+    const rewalk = () => { if (!walking || !list) return; list.classList.remove('is-auto'); void list.offsetWidth; list.classList.add('is-auto'); };
     tabs.forEach((t, i) => {
-      t.addEventListener('click', () => { stop(); pick(i); });
+      t.addEventListener('click', () => { pick(i); rewalk(); });
       t.addEventListener('keydown', e => {
         const n = tabs.length, k = e.key;
         const j = k === 'ArrowRight' ? (i + 1) % n : k === 'ArrowLeft' ? (i - 1 + n) % n : k === 'Home' ? 0 : k === 'End' ? n - 1 : -1;
         if (j < 0) return;
-        e.preventDefault(); stop(); pick(j, true);
+        e.preventDefault(); pick(j, true); rewalk();
       });
     });
     cards.forEach(c => c.addEventListener('click', () => {
       const i = tabs.findIndex(t => t.getAttribute('aria-controls') === c.getAttribute('aria-controls'));
-      if (i >= 0) { stop(); pick(i); }
+      if (i >= 0) { pick(i); rewalk(); }
     }));
     if (list) list.style.setProperty('--dwell', dwell(panes[cur]));
     if (list && cards.length && !calm && IO) {
-      let hov = false, away = true, started = false;
-      const hsync = () => list.classList.toggle('is-hold', hov || away);
+      // it holds while the terminal is being read (a pointer on it, or keyboard focus in it) and while off screen
+      let hov = false, foc = false, away = true;
+      const hsync = () => list.classList.toggle('is-hold', hov || foc || away);
       hsync();
-      [term, list].forEach(el => {
-        el.addEventListener('pointerenter', () => { hov = true; hsync(); });
-        el.addEventListener('pointerleave', () => { hov = false; hsync(); });
-      });
+      term.addEventListener('pointerenter', () => { hov = true; hsync(); });
+      term.addEventListener('pointerleave', () => { hov = false; hsync(); });
+      term.addEventListener('focusin', e => { foc = e.target.matches(':focus-visible'); hsync(); });
+      term.addEventListener('focusout', e => { if (!term.contains(e.relatedTarget)) { foc = false; hsync(); } });
       list.addEventListener('animationend', e => { if (e.animationName === 'dv-bar' && list.classList.contains('is-auto')) pick((cur + 1) % tabs.length); });
       new IntersectionObserver(([en]) => {
         away = !en.isIntersecting; hsync();
-        if (!away && !started) { started = true; list.classList.add('is-auto'); }
+        if (!away && !walking) { walking = true; list.classList.add('is-auto'); }
       }, { threshold: .35 }).observe(term);
     }
     if (btn && label) btn.addEventListener('click', async () => {
-      stop();
       const pane = panes.find(p => !p.hidden); if (!pane) return;
       let ok = false;
       try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(pane.dataset.copy); ok = true; } } catch (e) { /* not allowed */ }
