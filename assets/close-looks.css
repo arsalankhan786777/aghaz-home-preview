@@ -3,11 +3,11 @@
    script or reduced motion it rests at .6 = the finished look. Transforms and opacity only; nothing zooms or tilts. */
 @property --cp{syntax:'<number>';inherits:true;initial-value:.6}
 @media (prefers-reduced-motion:no-preference){
-  .js .cl[data-scene]{--cp:var(--p,.6)}
+  .js .cl:not(.cl4)[data-scene]{--cp:var(--p,.6)}
 }
 @supports (animation-timeline:view()) and (animation-range:cover 0% cover 10%){
   @media (prefers-reduced-motion:no-preference){
-    .js .cl[data-scene]{animation:cl-cp linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+    .js .cl:not(.cl4)[data-scene]{animation:cl-cp linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
   }
 }
 @keyframes cl-cp{from{--cp:0}to{--cp:1}}
@@ -76,56 +76,7 @@
 .cl3__ph{position:absolute;top:-14%;left:50%;width:1.9em;height:128%;translate:-50% calc((.5 - var(--cp)) * 18%)}
 .cl3__ph img{display:block;width:100%;height:100%;object-fit:cover}
 
-/* ---------- 4. moving wall: the store's day in 5 columns, each its own way; the words sit on a navy glow ---------- */
-.cl4{display:grid;align-items:center;min-height:max(720px,100svh);background:#0b1730;color:#fff;isolation:isolate}
-.cl4::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(44% 40% at 50% 50%,rgba(11,23,48,.96) 34%,rgba(11,23,48,.66) 70%,rgba(11,23,48,0)),linear-gradient(#0b1730,rgba(11,23,48,0) 15%,rgba(11,23,48,0) 85%,#0b1730)}
-.w4__wall{position:absolute;inset:-6% 0;z-index:-2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;padding-inline:18px;overflow:hidden}
-.w4__col:nth-child(6){display:none}
-@media (min-width:1600px){.w4__wall{grid-template-columns:repeat(6,minmax(0,1fr))}.w4__col:nth-child(6){display:block}}
-.w4__col{--par:120px;min-width:0;translate:0 calc((var(--cp) - .5) * var(--par))}
-.w4__col:nth-child(even){--par:-120px}
-.w4__run{display:grid;gap:18px;animation:w4-up var(--dur,44s) linear infinite}
-.w4__col:nth-child(2) .w4__run{--dur:36s;animation-direction:reverse}
-.w4__col:nth-child(3) .w4__run{--dur:50s}
-.w4__col:nth-child(4) .w4__run{--dur:40s;animation-direction:reverse}
-.w4__col:nth-child(5) .w4__run{--dur:46s}
-.cl4:not(.is-run) .w4__run{animation-play-state:paused}
-@keyframes w4-up{to{transform:translate3d(0,calc(-50% - 9px),0)}}
-@media (prefers-reduced-motion:reduce){.w4__run{animation:none}}
-.w4{display:block;border-radius:18px;overflow:hidden;background:#13254a;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 22px 44px -26px rgba(0,0,0,.7)}
-.w4--pr img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
-.w4--pr>span{display:grid;gap:4px;padding:12px 14px}
-.w4--pr b{font:600 14px/1.2 var(--f)}
-.w4--pr small{font:600 13px/1.2 var(--f);color:var(--brown-200)}
-.w4--or{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 10px;padding:15px 14px}
-.w4--or b{font:700 15px/1 var(--f)}
-.w4--or small{grid-column:1;font:400 12.5px/1.3 var(--f);color:rgba(255,255,255,.64);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.w4__st{grid-row:1/3;grid-column:2;display:inline-flex;align-items:center;padding:6px 11px;border-radius:999px;font:600 12px/1 var(--f)}
-.w4--ph img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
-.w4--wa{display:flex;align-items:flex-end;gap:8px;padding:13px 14px;background:#d9fdd3;color:#111b21;font:500 14px/1.35 var(--f)}
-.w4--wa .ico{flex:none;width:16px;height:16px;color:#53bdeb;stroke-width:2}
-.w4--lg{display:grid;place-items:center;aspect-ratio:2/1;background:#fff}
-.w4--lg img{width:40%;height:62%;object-fit:contain}
-.w4--nt{display:flex;align-items:center;gap:12px;padding:13px}
-.w4--nt .nt__t{min-width:0}
-.w4--nt .nt__t b,.w4--nt .nt__t span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.w4--nt .nt__t b{font:600 14px/1.3 var(--f);color:#fff}
-.w4--nt .nt__t span{font:400 12.5px/1.35 var(--f);color:rgba(255,255,255,.64)}
-.cl4__in{position:relative;display:grid;justify-items:center;gap:22px}
-.cl4 .close__h{color:#fff}
-.cl4 .close__h .ln--tone{color:var(--brown-300)}
-.cl4 .lede{color:rgba(255,255,255,.8)}
-@media (max-width:899.98px){
-  .cl4::before{background:linear-gradient(rgba(11,23,48,.2),rgba(11,23,48,.9) 27%,rgba(11,23,48,.92) 73%,rgba(11,23,48,.2)),linear-gradient(#0b1730,rgba(11,23,48,0) 12%,rgba(11,23,48,0) 88%,#0b1730)}
-  .w4__wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-inline:12px}
-  .w4__col:nth-child(n+4){display:none}
-  .w4__run{gap:12px}
-  @keyframes w4-up{to{transform:translate3d(0,calc(-50% - 6px),0)}}
-}
-@media (max-width:599.98px){
-  .w4__wall{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .w4__col:nth-child(n+3){display:none}
-}
+/* ---------- 4. moving wall: the close of every page (aghaz.css, section 9) ---------- */
 
 /* ---------- 5. name your store: type a name; the address, the header and the footer follow ---------- */
 .cl5{text-align:left}

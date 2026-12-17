@@ -304,7 +304,7 @@ th .ptw,.l4-l .ptw{display:flex;width:max-content}
 .l4-mini .pl-pr--s :is(.pl-cur,.pl-per){font-size:11px}
 .l4-mini__c.is-pop :is(b,.pl-pr){color:#fff}
 .l4-mini__c.is-pop .pl-per{color:rgba(255,255,255,.7)}
-.l4-mini__go{width:100%;min-height:34px;padding:0 10px;font-size:13px;white-space:nowrap}
+.l4-mini__go{width:100%;min-height:36px;padding:0 10px;font-size:13px;white-space:nowrap}
 @media (min-width:1280px){
   .l4-mini{position:sticky;top:calc(var(--hdr-h) + 8px);z-index:6;display:block;height:0}
   .l4-mini__in{display:grid;grid-template-columns:minmax(284px,1.3fr) repeat(5,minmax(0,1fr));column-gap:10px;margin-inline:-8px;padding:8px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px var(--line-sand),0 22px 44px -26px rgba(11,23,48,.4);opacity:0;visibility:hidden;transform:translate3d(0,-12px,0);transition:opacity .25s,transform .45s var(--m-out),visibility 0s .45s}

@@ -112,7 +112,7 @@
         if (s.mode === 'top') p = (y - s.top) / Math.max(1, s.h); // while the hero leaves the screen (CSS exit-crossing)
         else if (s.mode === 'pin' && s.h - H >= 60) p = (y - s.top) / (s.h - H); // CSS contain
         else if (s.mode === 'pin') p = (y + H - s.top) / (H * .95);
-        else if (s.mode === 'entry') p = (y + H - s.top) / Math.max(1, s.h); // while it comes in from the bottom (CSS entry)
+        else if (s.mode === 'entry') p = (y + H - s.top) / Math.max(1, Math.min(s.h, H)); // while it comes in from the bottom (CSS entry: its height, or the screen's when it is taller)
         else p = (y + H - s.top) / (s.h + H); // CSS cover
         p = clamp(p);
         if (Math.abs(p - s.p) < .0004) continue;

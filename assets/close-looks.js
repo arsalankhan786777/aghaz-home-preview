@@ -1,17 +1,11 @@
-/* close-looks.js: the small scripts of the closing looks (close_looks.py; close-looks.css). Look 4: the wall moves only
-   while it is on screen. Look 5: the store name types itself again and again until the visitor types; the address and
+/* close-looks.js: the small scripts of the closing looks (close_looks.py; close-looks.css). Look 4 is the close of every
+   page (home.js). Look 5: the store name types itself again and again until the visitor types; the address and
    the little store follow the name, made the way the sign-up makes it (lowercase, hyphens for gaps). */
 (() => {
   'use strict';
   const M = window.AghazMotion || {};
   const calm = M.calm != null ? M.calm : matchMedia('(prefers-reduced-motion: reduce)').matches;
   const IO = 'IntersectionObserver' in window;
-
-  /* ---------- look 4: the moving wall rests while it is off screen ---------- */
-  const wall = document.querySelector('.cl4');
-  if (wall && IO && !calm) {
-    new IntersectionObserver(es => es.forEach(en => wall.classList.toggle('is-run', en.isIntersecting)), { rootMargin: '8% 0px' }).observe(wall);
-  }
 
   /* ---------- look 5: name your store ---------- */
   const box = document.querySelector('[data-cl5]');

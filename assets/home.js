@@ -702,5 +702,60 @@
     [$('.close'), $('[data-foot]')].forEach(el => el && io.observe(el));
   }
 
+  /* ---------- the close: the moving wall plays only while it is on screen. The "Name your store" field selects its
+     example when it takes focus, so the first key replaces it, and Enter is its Create store button ---------- */
+  const wall = $('.cl4');
+  if (wall && IO && !calm) new IntersectionObserver(([en]) => wall.classList.toggle('is-run', en.isIntersecting), { rootMargin: '8% 0px' }).observe(wall);
+  $$('[data-namefield]').forEach(f => {
+    const input = $('input', f), go = $('.nf__go', f);
+    if (!input) return;
+    input.addEventListener('focus', () => setTimeout(() => input.select(), 0));
+    input.addEventListener('keydown', ev => { if (ev.key === 'Enter' && go) { ev.preventDefault(); go.click(); } });
+  });
+
+  /* ---------- footer: a look at each big link's page follows the pointer (aghaz.css .ft5__peek) ---------- */
+  const big = $('[data-big]');
+  if (big && fine) {
+    const list = $('.ft5__big', big), peek = $('.ft5__peek', big);
+    const views = $$('[data-pv]', peek);
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0, on = false;
+    const step = () => {
+      x += (tx - x) * (calm ? 1 : .16); y += (ty - y) * (calm ? 1 : .16);
+      peek.style.setProperty('--px', `${x.toFixed(1)}px`); peek.style.setProperty('--py', `${y.toFixed(1)}px`);
+      raf = (on || Math.abs(tx - x) + Math.abs(ty - y) > .5) ? requestAnimationFrame(step) : 0;
+    };
+    const aim = e => {
+      const r = big.getBoundingClientRect();
+      tx = e.clientX - r.left + 28; ty = e.clientY - r.top - peek.offsetHeight / 2;
+      if (!raf) raf = requestAnimationFrame(step);
+    };
+    list.addEventListener('pointermove', aim, { passive: true });
+    list.addEventListener('pointerenter', e => {
+      const r = big.getBoundingClientRect();
+      x = tx = e.clientX - r.left + 28; y = ty = e.clientY - r.top - peek.offsetHeight / 2; // starts at the pointer
+      on = true; peek.classList.add('is-on'); aim(e);
+    });
+    list.addEventListener('pointerleave', () => { on = false; peek.classList.remove('is-on'); });
+    $$('[data-peek]', list).forEach(a => a.addEventListener('pointerenter', () => {
+      views.forEach(v => v.classList.toggle('is-on', v.dataset.pv === a.dataset.peek));
+    }));
+  }
+
+  /* ---------- footer: Tab into it while it still comes out from under the close (the curtain, aghaz.css .ft5__in) ->
+     finish the curtain first, then show the focused link clear of the header, so it is never hidden under the close ---------- */
+  const foot = $('.ft5'), footIn = $('.ft5__in', foot || document);
+  const curtain = matchMedia('(min-width:768px) and (prefers-reduced-motion:no-preference)');
+  if (foot && footIn) foot.addEventListener('focusin', e => {
+    if (!curtain.matches || !(e.target instanceof Element)) return;
+    const H = innerHeight, f = foot.getBoundingClientRect(), r = e.target.getBoundingClientRect();
+    const shift = footIn.getBoundingClientRect().top - f.top; // how far the curtain still holds it up (0 once done)
+    const minBy = f.top - (H - Math.min(f.height, H));        // scroll at least this far (or may go back this far) to stay done
+    let by = Math.max(0, minBy);
+    const t = r.top - shift - by, b = r.bottom - shift - by;  // where it lands once done
+    if (b > H - 16) by += b - (H - 16);
+    else if (t < 84) by = Math.max(minBy, by - (84 - t));
+    if (Math.abs(by) > .5) scrollBy({ top: by, behavior: 'instant' });
+  });
+
   remeasure();
 })();

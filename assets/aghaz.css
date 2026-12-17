@@ -474,8 +474,9 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
 /* ---------- the feature cards (images 73, 78, 83): nothing is ever blank. Every screen shows its full first state from
    the first frame and plays on from there. While the page moves, a card glides up into place and its screen glides a
    little further inside its tray: a soft depth, like Apple's product pages. The cards of one row share one start and one
-   range (fixed px from the moment their top comes up), so they are level at every stop. Only translate moves: no zoom,
-   no tilt, no fade (images 74, 78). With a mouse, a soft light follows the pointer along the borders (home.js) ---------- */
+   range (fixed px from the moment their top comes up), so they are level at every stop. No zoom, no tilt (images 74,
+   78). Tied to the scroll, a card also fades in over the first third of its rise (image 102: "add the revealing on
+   scroll"); the timed fallback stays a rise only, never blank. With a mouse, a soft light follows the pointer along the borders (home.js) ---------- */
 .bento>.fc{isolation:isolate}
 .fc__demo{border-radius:var(--r-md)}
 @supports not ((animation-timeline:view()) and (animation-range:entry 0px entry 10px)){
@@ -488,14 +489,17 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
 }
 @supports (animation-timeline:view()) and (animation-range:entry 0px entry 10px){
   @media (prefers-reduced-motion:no-preference){
-    .js .bento>.fc.fc.rv{view-timeline:--fc block;animation:fc-up linear both;animation-timeline:view();animation-range:entry 0px entry 560px}
-    .js .bento>.fc.rv .fc__txt{animation:fc-tx linear both;animation-timeline:--fc;animation-range:entry 0px entry 640px}
-    .js .bento>.fc.rv .dm:not(.dm--wa)>*{animation:fc-in linear both;animation-timeline:--fc;animation-range:entry 40px entry 700px}
+    .js .bento>.fc.fc.rv{view-timeline:--fc block;animation:fc-rv linear both;animation-timeline:view();animation-range:entry 0px entry 600px}
+    .js .bento>.fc.rv .fc__txt{animation:fc-rtx linear both;animation-timeline:--fc;animation-range:entry 60px entry 680px}
+    .js .bento>.fc.rv .dm:not(.dm--wa)>*{animation:fc-rin linear both;animation-timeline:--fc;animation-range:entry 100px entry 760px}
   }
 }
 @keyframes fc-up{from{translate:0 96px}}
 @keyframes fc-tx{from{translate:0 30px}}
 @keyframes fc-in{from{translate:0 42px}}
+@keyframes fc-rv{from{translate:0 160px;opacity:0}32%{opacity:1}to{translate:0 0;opacity:1}}
+@keyframes fc-rtx{from{translate:0 56px}}
+@keyframes fc-rin{from{translate:0 80px}}
 @media (hover:hover) and (pointer:fine){
   .bento>.fc::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:radial-gradient(560px circle at var(--mx,50%) var(--my,-300px),rgba(140,170,255,.1),rgba(140,170,255,0) 62%);opacity:0;transition:opacity .4s}
   .bento>.fc::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;padding:1px;pointer-events:none;background:radial-gradient(380px circle at var(--mx,50%) var(--my,-300px),rgba(255,255,255,.62),rgba(255,255,255,0) 64%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:0;transition:opacity .4s}
@@ -1129,8 +1133,8 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
 .dev+.asks{padding-top:0}
 .asks__grid{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:clamp(32px,5vw,88px);align-items:start}
 .asks__head{position:sticky;top:calc(var(--hdr-h) + 32px);display:grid;gap:18px;justify-items:start}
-.asks__more{font:500 15.5px/1.5 var(--f);color:var(--muted)}
-.asks__more .more{margin-left:2px}
+.asks__head .art{width:min(100%,400px);margin-top:10px}
+@media (max-width:1023.98px){.asks__head .art{display:none}}
 .qa{border-bottom:1px solid var(--line)}
 .qa:first-child{border-top:1px solid var(--line)}
 .qa summary{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0;cursor:pointer;list-style:none;font:600 clamp(17px,1.4vw,19.5px)/1.35 var(--f);letter-spacing:-.012em;color:var(--navy-900)}
@@ -1152,17 +1156,19 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
   }
 }
 
-/* ---------- 9. close: a light ending. The Aghaz app icon zooms in while the day's order floats around it as phone
-   notifications; they drift with the scroll ---------- */
+/* ---------- 9. close: the store's day moves past in columns behind the words (closing look 4 "Moving wall", Arsalan's
+   pick 17 Dec, image 89). The words sit on liquid glass with the wall blurred through it, no dark shade (image 90), and
+   the small "Name your store" field (images 91-92). As it comes up, the navy stage opens to the full width, the glass
+   rises and the columns climb into place, each a little later (image 93), like the film. Its foot is rounded: the page
+   lifts off the footer, which waits underneath ---------- */
 .close{position:relative;overflow:clip;background:var(--brown-50);color:var(--navy-900);padding-block:var(--sec) calc(var(--sec) + var(--r-xl));text-align:center}
-.close__in{display:grid;justify-items:center;gap:22px}
-.close__stage{display:contents}
 .close__h{position:relative;z-index:1;font:800 clamp(48px,6.4vw,104px)/.98 var(--f);letter-spacing:-.05em;color:var(--navy-900)}
 .close__h .ln{display:block}
 .close__h .ln--tone{color:var(--brown-500)}
 .close .lede{position:relative;z-index:1;max-width:44ch;color:var(--muted)}
 .close__cta{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:6px}
-.nt{position:absolute;display:flex;align-items:center;gap:12px;width:min(300px,23vw);padding:13px 18px 13px 13px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(11,23,48,.06),0 24px 48px -22px rgba(11,23,48,.35);text-align:left} /* straight, like every card (Arsalan, image 74: no tilt) */
+@media (max-width:899.98px){.close__h{font-size:clamp(40px,11.6vw,58px)}}
+/* the day's notes (on the wall and in the other closing looks): an app's icon box and two lines, as a phone shows them */
 .nt__i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--navy-50);color:var(--navy-600)}
 .nt__i img,.nt__i .ico{width:22px;height:22px}
 /* a courier's mark fills its box, like an app icon in a phone notification */
@@ -1175,29 +1181,98 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
 .nt__t b,.nt__t span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nt__t b{font:600 14.5px/1.3 var(--f);color:var(--navy-900)}
 .nt__t span{font:400 13px/1.35 var(--f);color:var(--muted)}
-.nt--1{left:clamp(16px,3.6vw,72px);top:15%;--y0:110px;--y1:-90px}
-.nt--2{left:clamp(32px,6.4vw,128px);bottom:calc(13% + var(--r-xl));--y0:60px;--y1:-40px}
-.nt--3{right:clamp(16px,3.6vw,72px);top:21%;--y0:150px;--y1:-120px}
-.nt--4{right:clamp(32px,6.4vw,128px);bottom:calc(9% + var(--r-xl));--y0:80px;--y1:-60px}
-@media (max-width:1199.98px){.nt{width:min(264px,25vw)}.nt__t span{font-size:12px}}
+/* the stage: white round it while it opens (the page above is white), navy once open. The wall moves only on screen */
+.cl4{z-index:2;display:grid;align-items:center;min-height:max(720px,100svh);padding-block:var(--sec);border-radius:0 0 var(--r-xl) var(--r-xl);background:#fff;color:#fff;isolation:isolate}
+[data-tc="#f7f1ec"]+.cl4{background:var(--brown-50)} /* a sand section above: sand round the stage */
+.cl4__stage{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;background:#0b1730}
+.cl4__stage::after{content:"";position:absolute;inset:0;background:linear-gradient(#0b1730,rgba(11,23,48,0) 15%,rgba(11,23,48,0) 85%,#0b1730)}
+.w4__wall{position:absolute;inset:-6% 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;padding-inline:18px;overflow:hidden}
+.w4__col:nth-child(6){display:none}
+@media (min-width:1600px){.w4__wall{grid-template-columns:repeat(6,minmax(0,1fr))}.w4__col:nth-child(6){display:block}}
+.w4__col{--par:120px;min-width:0}
+.w4__col:nth-child(even){--par:-120px}
+.w4__run{display:grid;gap:18px;animation:w4-up var(--dur,44s) linear infinite}
+.w4__col:nth-child(2) .w4__run{--dur:36s;animation-direction:reverse}
+.w4__col:nth-child(3) .w4__run{--dur:50s}
+.w4__col:nth-child(4) .w4__run{--dur:40s;animation-direction:reverse}
+.w4__col:nth-child(5) .w4__run{--dur:46s}
+.cl4:not(.is-run) .w4__run{animation-play-state:paused}
+@keyframes w4-up{to{transform:translate3d(0,calc(-50% - 9px),0)}}
+@media (prefers-reduced-motion:reduce){.w4__run{animation:none}}
+.w4{display:block;border-radius:18px;overflow:hidden;background:#13254a;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.w4--pr img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.w4--pr>span{display:grid;gap:4px;padding:12px 14px}
+.w4--pr b{font:600 14px/1.2 var(--f)}
+.w4--pr small{font:600 13px/1.2 var(--f);color:var(--brown-200)}
+.w4--or{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 10px;padding:15px 14px}
+.w4--or b{font:700 15px/1 var(--f)}
+.w4--or small{grid-column:1;font:400 12.5px/1.3 var(--f);color:rgba(255,255,255,.64);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w4__st{grid-row:1/3;grid-column:2;display:inline-flex;align-items:center;padding:6px 11px;border-radius:999px;font:600 12px/1 var(--f)}
+.w4--ph img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.w4--wa{display:flex;align-items:flex-end;gap:8px;padding:13px 14px;background:#d9fdd3;color:#111b21;font:500 14px/1.35 var(--f)}
+.w4--wa .ico{flex:none;width:16px;height:16px;color:#53bdeb;stroke-width:2}
+.w4--lg{display:grid;place-items:center;aspect-ratio:2/1;background:#fff}
+.w4--lg img{width:40%;height:62%;object-fit:contain}
+.w4--nt{display:flex;align-items:center;gap:12px;padding:13px}
+.w4--nt .nt__t{min-width:0}
+.w4--nt .nt__t b,.w4--nt .nt__t span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w4--nt .nt__t b{font:600 14px/1.3 var(--f);color:#fff}
+.w4--nt .nt__t span{font:400 12.5px/1.35 var(--f);color:rgba(255,255,255,.64)}
+/* the glass: the wall blurred and dimmed through a light navy tint, a bright rim that catches the light at the top
+   left and bottom right, a soft shine; no shadow under it (image 90). Dim enough for the words on the brightest card */
+.cl4__in{position:relative;display:grid;justify-items:center}
+.cl4__glass{position:relative;display:grid;justify-items:center;gap:20px;width:min(100%,900px);padding:clamp(34px,4.2vw,64px) clamp(20px,4vw,64px) clamp(30px,3.8vw,56px);border-radius:clamp(28px,3vw,44px);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 42%),rgba(11,23,48,.5);-webkit-backdrop-filter:blur(22px) saturate(1.5) brightness(.5);backdrop-filter:blur(22px) saturate(1.5) brightness(.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(255,255,255,.06)}
+.cl4__glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;background:linear-gradient(140deg,rgba(255,255,255,.62),rgba(255,255,255,.14) 22%,rgba(255,255,255,0) 48%,rgba(255,255,255,.08) 74%,rgba(255,255,255,.4));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.cl4__glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(80% 56% at 16% -6%,rgba(255,255,255,.1),rgba(255,255,255,0) 62%),radial-gradient(60% 46% at 96% 108%,rgba(140,170,255,.12),rgba(140,170,255,0) 62%)}
+.cl4__glass>*{position:relative;z-index:1}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.cl4__glass{background:rgba(11,23,48,.88)}} /* no blur: a deeper tint keeps the words clear */
+.cl4 .close__h{font-size:clamp(44px,5.4vw,86px);color:#fff}
+.cl4 .close__h .ln--tone{color:var(--brown-200)} /* the lighter brown keeps 3:1 on the glass over the brightest card */
+.cl4 .lede{color:rgba(255,255,255,.88)}
+/* the small "Name your store" field: the name and Create store in one white pill (home.js [data-namefield]) */
+.nf{display:grid;gap:10px;width:min(100%,460px);margin-top:4px;text-align:left}
+.nf__lab{padding-left:8px;font:600 14px/1.2 var(--f);color:rgba(255,255,255,.9)}
+.nf__field{display:flex;align-items:center;gap:8px;padding:5px 5px 5px 20px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.5);transition:box-shadow .3s var(--m-out)}
+.nf__field:hover{box-shadow:0 0 0 4px rgba(255,255,255,.16)}
+.nf__field:focus-within{box-shadow:0 0 0 4px rgba(255,255,255,.34)}
+.nf__field input{flex:1;min-width:0;height:44px;padding:0;border:0;background:none;font:600 16px/1 var(--f);color:var(--navy-900);outline:0}
+.on-navy .nf .nf__go{--bg:var(--navy-900);--fg:#fff;flex:none;min-height:44px;padding:0 18px;font-size:14.5px}
+.on-navy .nf .nf__go:hover{--bg:var(--navy-700)}
 @media (max-width:899.98px){
-  .close__stage{display:block;position:relative;width:min(100%,356px);height:136px;margin-bottom:4px}
-  .nt{width:258px;gap:10px;padding:10px 12px 10px 10px;border-radius:16px}
-  .nt__i{width:34px;height:34px;border-radius:10px}
-  .nt__i img,.nt__i .ico{width:19px;height:19px}
-  .nt__t b{font-size:13.5px}
-  .nt--1{left:0;top:0;--y0:18px;--y1:-22px}
-  .nt--3{right:0;top:auto;bottom:0;--y0:26px;--y1:-18px}
-  .nt--2,.nt--4{display:none}
-  .close__h{font-size:clamp(40px,11.6vw,58px)}
+  .w4__wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-inline:12px}
+  .w4__col:nth-child(n+4){display:none}
+  .w4__run{gap:12px}
+  @keyframes w4-up{to{transform:translate3d(0,calc(-50% - 6px),0)}}
+  .cl4__glass{-webkit-backdrop-filter:blur(16px) saturate(1.5) brightness(.5);backdrop-filter:blur(16px) saturate(1.5) brightness(.5)}
+  .cl4 .close__h{font-size:clamp(38px,11vw,56px)}
 }
-@supports (animation-timeline:view()) and (animation-range:cover 0% cover 10%){
+@media (max-width:599.98px){
+  .w4__wall{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .w4__col:nth-child(n+3){display:none}
+}
+@media (max-width:399.98px){
+  .nf__field{flex-wrap:wrap;padding:6px;border-radius:24px}
+  .nf__field input{flex-basis:100%;padding:0 14px}
+  .on-navy .nf .nf__go{flex:1}
+}
+@media (prefers-reduced-motion:no-preference){
+  /* where the browser cannot tie animations to the scroll: motion.js --p (cover; about .3 once the stage is all up) */
+  .js .cl4{--o:clamp(0,var(--p,1) / .3,1)}
+  .js .cl4 .cl4__stage{clip-path:inset(0 calc((1 - var(--o)) * var(--pad)) round calc((1 - var(--o)) * var(--r-xl)))}
+  .js .cl4 .cl4__glass{translate:0 calc((1 - clamp(0,(var(--p,1) - .06) / .3,1)) * 120px)}
+  .js .cl4 .w4__col{translate:0 calc((var(--p,.5) - .5) * var(--par));transform:translate3d(0,calc((1 - clamp(0,var(--p,1) / .4,1)) * (160px + var(--k) * 56px)),0)}
+}
+@supports (view-timeline:--scene block) and (animation-range:exit-crossing 0% exit-crossing 100%){
   @media (prefers-reduced-motion:no-preference){
-    .js .close:not(.far){view-timeline:--close block}
-    .js .close:not(.far) .nt{animation:nt-drift linear both;animation-timeline:--close;animation-range:cover 0% cover 100%}
+    .js .cl4:not(.far) .cl4__stage{animation:cl4-open linear both;animation-timeline:--scene;animation-range:entry 0% entry 62%}
+    .js .cl4:not(.far) .cl4__glass{animation:cl4-up linear both;animation-timeline:--scene;animation-range:entry 18% entry 82%}
+    .js .cl4:not(.far) .w4__col{animation:cl4-col linear both,w4-par linear both;animation-timeline:--scene,--scene;animation-range:entry 0% entry 90%,cover 0% cover 100%}
   }
 }
-@keyframes nt-drift{from{translate:0 var(--y0,60px)}to{translate:0 var(--y1,-60px)}}
+@keyframes cl4-open{from{clip-path:inset(0 var(--pad) round var(--r-xl))}to{clip-path:inset(0 0 round 0)}}
+@keyframes cl4-up{from{translate:0 120px}}
+@keyframes cl4-col{from{transform:translate3d(0,calc(160px + var(--k) * 56px),0)}}
+@keyframes w4-par{from{translate:0 calc(-.5 * var(--par))}to{translate:0 calc(.5 * var(--par))}}
 
 /* ---------- footer: a navy sheet over the close. One row (the logo, the lists, how to reach us), then the giant Aghaz
    wordmark with the store's day moving inside its letters ---------- */
@@ -1302,6 +1377,120 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
     .fcol[open]::details-content{height:auto}
   }
 }
+
+/* ---------- the footer of every page: footer look 5 "Big links" with look 1's curtain (Arsalan's pick 17 Dec, images
+   94-102). The main pages as big words that roll over on hover, and a look at each page follows the pointer (home.js);
+   the logo plays the store's day inside its letters, at its own size; the store's things float under Talk to us. From
+   a tablet up the page lifts off it: the footer waits still underneath and is uncovered from the bottom up (its first
+   screen, when it is taller than the screen). Scroll timelines, else motion.js --p (data-scene="entry") ---------- */
+.ft5{padding:0}
+body:has(.cl4) .ft5{z-index:0;border-radius:0}
+.ft5__in{padding:var(--sec) 0 calc(28px + env(safe-area-inset-bottom))}
+body:has(.cl4) .ft5__in{padding-top:calc(var(--sec) + var(--r-xl))}
+.ft5__grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:40px clamp(40px,6vw,110px);align-items:start}
+.ft5__big{display:grid;border-top:1px solid rgba(255,255,255,.12)}
+.ft5__big li{border-bottom:1px solid rgba(255,255,255,.12);overflow:hidden}
+.ft5__a{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:clamp(8px,1vw,14px) 0;color:#fff;font:800 clamp(44px,6.2vw,104px)/1 var(--f);letter-spacing:-.05em}
+/* the word on hover rolls up and its copy comes up from under it. Each waits a line and a bit away, so no tip of a "p"
+   or a "g" ever peeks into the row (image 100) */
+.ft5__roll{position:relative;display:block;overflow:hidden;padding-bottom:.12em}
+.ft5__roll>span{display:block;transition:transform .7s var(--m-out)}
+.ft5__roll>span+span{position:absolute;left:0;top:0;color:var(--brown-200);transform:translate3d(0,1.2em,0)}
+.ft5__a>.ico{flex:none;width:clamp(26px,2.6vw,42px);height:clamp(26px,2.6vw,42px);color:rgba(255,255,255,.4);transition:transform .7s var(--m-out),color .3s}
+.ft5__a:hover .ft5__roll>span:first-child,.ft5__a:focus-visible .ft5__roll>span:first-child{transform:translate3d(0,-1.2em,0)}
+.ft5__a:hover .ft5__roll>span+span,.ft5__a:focus-visible .ft5__roll>span+span{transform:none}
+.ft5__a:hover>.ico,.ft5__a:focus-visible>.ico{color:var(--brown-200);transform:translate3d(8px,0,0)}
+.ft5__side{display:grid;gap:36px}
+.ft5__talk{display:block}
+.ft5__side .art{width:min(100%,380px);margin-top:-6px}
+.ft5__small{margin-top:clamp(36px,4vw,56px)}
+.ft5__small ul{display:flex;flex-wrap:wrap;gap:10px 28px}
+.ft5__small a{font:500 14.5px/1.4 var(--f);color:rgba(255,255,255,.74);transition:color .25s}
+.ft5__small a:hover{color:#fff}
+.ft5__peek{position:absolute;left:0;top:0;z-index:3;width:min(360px,26vw);aspect-ratio:16/11;border-radius:18px;pointer-events:none;opacity:0;transform:translate3d(var(--px,0px),var(--py,0px),0);transition:opacity .35s;will-change:transform}
+.ft5__peek.is-on{opacity:1}
+.ft5__pv{position:absolute;inset:0;border-radius:inherit;overflow:hidden;opacity:0;transition:opacity .35s;box-shadow:0 30px 60px -24px rgba(0,0,0,.7)}
+.ft5__pv.is-on{opacity:1}
+.pk5{display:grid;width:100%;height:100%;background:#fff;color:var(--navy-900)}
+.pk5--img img{width:100%;height:100%;object-fit:cover;object-position:0 0}
+.pk5--marks{grid-template-columns:repeat(3,1fr);gap:10px;padding:16px;background:#f3f5f9}
+.pk5--marks span{display:grid;place-items:center;border-radius:12px;background:#fff;box-shadow:0 0 0 1px rgba(11,23,48,.06)}
+.pk5--marks img{width:34px;height:34px;object-fit:contain}
+.pk5--plans,.pk5--docs{align-content:start;gap:10px;padding:20px 22px}
+.pk5 small{font:600 12px/1 var(--f);letter-spacing:.06em;text-transform:uppercase;color:var(--brown-500)}
+.pk5--plans ul{display:grid;gap:8px}
+.pk5--plans li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--line);font:500 14.5px/1.2 var(--f)}
+.pk5--plans li span{font-weight:700;font-variant-numeric:tabular-nums}
+/* the first-month offer, as on the price cards: the price struck through, then the first month (image 99) */
+.pk5__pr{display:grid;justify-items:end;gap:3px}
+.pk5__pr s{margin-right:4px;font-weight:500;color:var(--muted);text-decoration-thickness:1.5px}
+.pk5 .pk5__pr small{font:600 11.5px/1 var(--f);letter-spacing:0;text-transform:none;color:var(--green)}
+.pk5--docs ul{display:grid;gap:9px}
+.pk5--docs li{display:flex;align-items:center;gap:10px;font:600 15px/1.25 var(--f)}
+.pk5--docs .ico{width:15px;height:15px;color:var(--navy-600)}
+.pk5--talk{place-content:center;justify-items:center;gap:8px;background:#e9f9ef}
+.pk5--talk b{font:800 26px/1 var(--f);letter-spacing:-.02em}
+.pk5--talk span{font:500 14px/1.2 var(--f);color:var(--muted)}
+/* the logo with the store's day moving inside its letters (the big wordmark's lanes, build.py word_scene), at the
+   logo's own size (images 97-98); faster, as the letters are small. It rests while off screen */
+.ftr__mark{position:relative;display:block;width:clamp(118px,9vw,138px);aspect-ratio:1600/480;overflow:hidden;background:var(--brown-50);-webkit-mask:url(img/aghaz-logo.svg) center/100% 100% no-repeat;mask:url(img/aghaz-logo.svg) center/100% 100% no-repeat}
+.ftr__mark-in{position:absolute;left:50%;top:50%;width:230%;aspect-ratio:1600/480;container-type:inline-size;translate:-50% -50%}
+@media (prefers-reduced-motion:no-preference){
+  .js .ftr__mark .wd__run{animation-duration:22s}
+  .js .ftr__mark .wd__lane--2 .wd__run{animation-duration:18s}
+  .js .ftr__mark .wd__lane--3 .wd__run{animation-duration:26s}
+  .js .ftr__mark .wd__lane--4 .wd__run{animation-duration:20s}
+  .js .ftr__mark.is-off .wd__run{animation-play-state:paused}
+}
+/* the big words rise out of their rows: as the page uncovers them where the curtain runs, else as each comes up */
+@supports (animation-timeline:view()) and (animation-range:entry 0% entry 10%){
+  @media (prefers-reduced-motion:no-preference){
+    .js .ft5__roll{animation:ft5-in linear both;animation-timeline:view();animation-range:entry 20% entry 100%}
+  }
+}
+@keyframes ft5-in{from{translate:0 70%}to{translate:0 0}}
+.ft5__big li:nth-child(1){--a0:58%;--a1:88%}
+.ft5__big li:nth-child(2){--a0:46%;--a1:76%}
+.ft5__big li:nth-child(3){--a0:34%;--a1:64%}
+.ft5__big li:nth-child(4){--a0:22%;--a1:52%}
+.ft5__big li:nth-child(5){--a0:10%;--a1:40%}
+@media (min-width:768px) and (prefers-reduced-motion:no-preference){
+  .js .ft5__in{translate:0 calc((var(--p,1) - 1) * min(100%, 100vh))}
+}
+@supports (view-timeline:--scene block) and (animation-range:exit-crossing 0% exit-crossing 100%){
+  @media (min-width:768px) and (prefers-reduced-motion:no-preference){
+    .js .ft5__in{animation:ftc-in linear both;animation-timeline:--scene;animation-range:entry 0% entry 100%}
+    .js .ft5 .ft5__big .ft5__roll{animation-timeline:--scene;animation-range:entry var(--a0) entry var(--a1)}
+  }
+}
+@keyframes ftc-in{from{translate:0 calc(-1 * min(100%, 100vh))}to{translate:0 0}}
+@media (max-width:1023.98px){
+  .ft5__grid{grid-template-columns:minmax(0,1fr)}
+  .ft5__peek,.ft5__side .art{display:none}
+}
+@media (max-width:767.98px){
+  .ft5__a{font-size:clamp(40px,12vw,60px)}
+  .ft5__side .ftr__cols{display:block}
+  .ft5 .ftr__base{display:grid;gap:12px}
+}
+
+/* ---------- floating 3D things (Astra; build.py art()): the store's things in the footer, questions by the FAQ (images
+   101, 104). Clear ground, so they sit on any colour. Each floats on its own beat and drifts a little with the scroll,
+   the nearer ones more; they rest while off screen ---------- */
+.art{position:relative;width:100%;aspect-ratio:5/4;pointer-events:none}
+.art__o{position:absolute;left:var(--x);top:var(--y);width:var(--w)}
+.art__o img{display:block;width:100%;height:auto}
+@media (prefers-reduced-motion:no-preference){
+  .js .art__o img{animation:art-float var(--fd,6s) ease-in-out var(--fl,0s) infinite alternate}
+  .js .art.is-off .art__o img{animation-play-state:paused}
+}
+@keyframes art-float{from{transform:translate3d(0,calc(var(--fy,10px) * -1),0)}to{transform:translate3d(0,var(--fy,10px),0)}}
+@supports (animation-timeline:view()) and (animation-range:cover 0% cover 10%){
+  @media (prefers-reduced-motion:no-preference){
+    .js .art__o{animation:art-drift linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+  }
+}
+@keyframes art-drift{from{translate:0 calc(var(--fz,1) * 26px)}to{translate:0 calc(var(--fz,1) * -26px)}}
 
 /* ---------- phones: a slim Create store bar after the hero ---------- */
 .ctabar{display:none}
