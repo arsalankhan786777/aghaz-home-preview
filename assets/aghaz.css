@@ -121,6 +121,15 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
 .hdr__nav a{padding:11px 14px;border-radius:999px;font:500 15px/1 var(--f);letter-spacing:-.01em;transition:background-color .2s}
 .hdr__nav a:hover{background:rgba(255,255,255,.12)}
 .hdr.is-stuck .hdr__nav a:hover{background:rgba(11,23,48,.06)}
+/* the page you are on: a soft pill (image 79: no dot). With the script it is ONE pill that slides to the link under the
+   pointer or the keyboard and back, and links paint no background of their own */
+.hdr__nav{position:relative;isolation:isolate}
+.hdr__nav a[aria-current=page]{background:rgba(255,255,255,.13)}
+.hdr__pill{position:absolute;z-index:-1;left:0;top:0;width:var(--pw,0px);height:100%;border-radius:999px;background:rgba(255,255,255,.13);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);opacity:0;translate:var(--px,0px) 0;pointer-events:none;transition:translate .5s var(--m-out),width .5s var(--m-out),opacity .25s,background-color .35s,box-shadow .35s}
+.hdr__pill.is-on{opacity:1}
+.hdr.is-stuck .hdr__pill{background:rgba(30,58,110,.08);box-shadow:inset 0 0 0 1px rgba(30,58,110,.1)}
+.hdr__nav.has-pill a{background:none!important}
+@media (prefers-reduced-motion:reduce){.hdr__pill{transition:opacity .2s}}
 .hdr__end{display:flex;align-items:center;gap:8px;margin-left:auto}
 .hdr__icon,.hdr__menu{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;transition:background-color .2s}
 .hdr__icon:hover,.hdr__menu:hover{background:rgba(255,255,255,.12)}
@@ -133,6 +142,11 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
 .hdr__menu{display:none}
 .hdr__menu .ico{transition:transform .45s var(--m-out)}
 .hdr__menu[aria-expanded=true] .ico{transform:rotate(90deg)}
+/* phone menu open: the menu is navy on every page, so the header over it is white ink (logo, search, close; image 81) */
+.hdr.is-menu{color:#fff;--ring:#9cc0ff}
+.hdr.is-menu:not(.is-stuck) .hdr__go{--bg:#fff;--fg:var(--navy-900)}
+.hdr.is-menu:not(.is-stuck) .hdr__go:hover{--bg:var(--brown-50)}
+.hdr.is-menu :is(.hdr__icon,.hdr__menu):hover{background:rgba(255,255,255,.12)}
 @media (max-width:1023.98px){
   .hdr__nav,.hdr__login{display:none}
   .hdr__menu{display:grid;margin-right:-6px}
@@ -457,39 +471,25 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
   .fc{grid-column:auto}
 }
 
-/* ---------- the feature cards open like apps (Arsalan, image 73: "basic ... does not feel like app"). A card comes up on a
-   spring; its demo waits on a dark screen as an app icon. Once a good part of that screen is in view (home.js: .is-open) the
-   icon is pressed, then opens into the live screen with a phone's own spring, and the demo starts. Cards of one row open one
-   after another, left to right (--o). At every moment a card looks finished: icon on a dark screen, or the live screen.
-   Flat on purpose (no tilt, image 74); only transform and opacity move ---------- */
-.fc__app{display:none}
-:root{--sp-open:cubic-bezier(.2,1.12,.3,1);--sp-card:cubic-bezier(.2,.9,.25,1)}
-@supports (animation-timing-function:linear(0,.5,1)){
-  /* real springs, sampled: response .62 s and damping .76 (opens 2.5% too far, then settles); response .7 s, damping .86 */
-  :root{--sp-open:linear(0,.0425,.1441,.2742,.4118,.5432,.6604,.7596,.8399,.9021,.9483,.981,1.0026,1.0159,1.0228,1.0253,1.0248,1.0226,1.0194,1.016,1.0125,1.0095,1.0068,1.0046,1.0029,1.0016,1.0007,1.0001,1);
-    --sp-card:linear(0,.0332,.1133,.2174,.3299,.4408,.5437,.6355,.7147,.7813,.8359,.8798,.9143,.941,.9611,.9759,.9866,.994,.9989,1.0021,1.0039,1.0048,1.005,1.0049,1.0045,1.004,1.0034,1.0028,1)}
-}
+/* ---------- the feature cards come in calmly and their screens wake like an app's (image 73: "does not feel like app";
+   image 78: the zoom from an app icon "looks very weird", so nothing zooms or scales). A card rises into place; its screen
+   waits dark. Once a good part of it is in view (home.js: .is-open) the screen lights up and its content flows in from
+   the top with a soft edge, part by part, like an app drawing its first screen; then the demo starts. Cards of one row
+   follow each other, left to right (--o). Flat (image 74); only opacity, translate and a mask move ---------- */
 @media (prefers-reduced-motion:no-preference){
-  .js .fc.rvz{--ab:50%;--as:clamp(76px,6vw,96px);--ao:calc(var(--o,0) * 120ms)} /* --ab: icon centre above the screen's foot, --as: icon size */
-  .js .fc.rvz:not(.is-in){translate:0 64px;scale:.96}
-  .js .fc.rvz.is-in{animation:fc-up .87s var(--sp-card) backwards}
-  .js .fc.rvz .fc__demo{position:relative;border-radius:var(--r-md);background:rgba(255,255,255,.055)}
-  .js .fc.rvz .fc__demo::before{content:"";position:absolute;inset:0;border-radius:inherit;background:#f3f5f9;opacity:0}
-  .js .fc.rvz .fc__app{position:absolute;z-index:2;left:50%;bottom:calc(var(--ab) - var(--as) / 2);display:grid;place-items:center;width:var(--as);height:var(--as);margin-left:calc(var(--as) / -2);border-radius:calc(var(--as) * .24);background:#fff;color:var(--navy-600);box-shadow:0 20px 36px -16px rgba(0,0,0,.6)}
-  .js .fc.rvz .fc__app .ico{width:44%;height:44%;stroke-width:1.6}
+  .js .fc.rvz{--ao:calc(var(--o,0) * 110ms)}
+  .js .fc.rvz:not(.is-in){translate:0 48px;scale:none} /* not the zoom reveal (.rvz scale .94) */
+  .js .fc.rvz.is-in{animation:fc-up .9s var(--m-out) backwards}
+  .js .fc.rvz .fc__demo{border-radius:var(--r-md);background:rgba(255,255,255,.055)}
   .js .fc.rvz:not(.is-open) .dm{opacity:0}
-  .js .fc.rvz.is-open .fc__app{visibility:hidden;animation:app-tap .5s linear var(--ao) backwards,app-on .49s step-end var(--ao) backwards}
-  .js .fc.rvz.is-open .fc__demo::before{opacity:1;animation:app-open .87s var(--sp-open) calc(var(--ao) + .12s) backwards}
-  .js .fc.rvz.is-open .dm{animation:app-open .87s var(--sp-open) calc(var(--ao) + .12s) backwards,app-fade .2s linear calc(var(--ao) + .2s) backwards}
+  .js .fc.rvz.is-open .dm{animation:scr-on .55s var(--m-ease) var(--ao) backwards}
+  .js .fc.rvz.is-open:not(.is-done) .dm>*{-webkit-mask:linear-gradient(#000 40%,transparent 60%) 0 0/100% 250% no-repeat;mask:linear-gradient(#000 40%,transparent 60%) 0 0/100% 250% no-repeat;animation:scr-flow .9s var(--m-out) calc(var(--ao) + .14s + var(--n,0) * 90ms) backwards}
+  .js .fc.rvz .dm>:nth-child(2){--n:1}
+  .js .fc.rvz .dm>:nth-child(3){--n:2}
 }
-/* small cards of one row: their screens end on one line, so the icons sit level above it */
-@media (min-width:700px){.js .fc.rvz:not(.fc--store,.fc--orders,.fc--whatsapp){--ab:125px}}
-@keyframes fc-up{from{translate:0 64px;scale:.96}}
-@keyframes app-tap{0%{transform:none;opacity:1;animation-timing-function:ease-out}24%{transform:scale(.86);opacity:1;animation-timing-function:cubic-bezier(.3,0,.5,1)}66%{opacity:0}100%{transform:scale(2.5);opacity:0}}
-@keyframes app-on{from,to{visibility:visible}}
-/* from just inside the icon (--ks: home.js) to the full screen; the window and what is in it grow as one */
-@keyframes app-open{from{transform:translate3d(0,calc(50% - var(--ab)),0) scale(var(--ks,.15))}}
-@keyframes app-fade{from{opacity:0}}
+@keyframes fc-up{from{translate:0 48px}}
+@keyframes scr-on{from{opacity:0}}
+@keyframes scr-flow{from{opacity:0;translate:0 14px;-webkit-mask-position:0 100%;mask-position:0 100%}}
 
 /* the mini demos: white UI on a light tray; they play while their card is on screen */
 .dm{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:250px;padding:18px;border-radius:var(--r-md);background:#f3f5f9;color:var(--ink);overflow:hidden}

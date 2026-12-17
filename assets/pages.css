@@ -8,8 +8,8 @@
 .hdr--light:not(.is-stuck) .hdr__go:hover{--bg:var(--navy-700)}
 .hdr--light:not(.is-stuck) .hdr__login{--fg:var(--navy-600);--bd:rgba(30,58,110,.28)}
 .hdr--light:not(.is-stuck) .hdr__login:hover{--bd:var(--navy-600);--bg:rgba(30,58,110,.05)}
-.hdr__nav a[aria-current=page]{position:relative}
-.hdr__nav a[aria-current=page]::after{content:"";position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor}
+.hdr--light .hdr__nav a[aria-current=page]{background:rgba(30,58,110,.08)}
+.hdr--light .hdr__pill{background:rgba(30,58,110,.08);box-shadow:inset 0 0 0 1px rgba(30,58,110,.1)}
 
 /* ---------- page top: the title rises word by word as the page opens ---------- */
 .top{background:#fff;padding:calc(var(--hdr-h) + clamp(24px,3.6vw,52px)) 0 var(--sec)}

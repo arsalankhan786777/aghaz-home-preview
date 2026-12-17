@@ -30,6 +30,7 @@
         menu.classList.remove('is-open'); menu.classList.add('is-closing');
         mt = setTimeout(() => { menu.hidden = true; menu.classList.remove('is-closing'); }, 260);
       }
+      hdr.classList.toggle('is-menu', open); // the menu is navy on every page: logo, search and close turn white
       mbtn.setAttribute('aria-expanded', String(open));
       mbtn.setAttribute('aria-label', open ? 'Close' : 'Menu');
       use.setAttribute('href', open ? '#i-x' : '#i-menu');
@@ -49,6 +50,33 @@
       else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); }
     });
     onMQ(matchMedia('(min-width: 1024px)'), q => { if (q.matches) setMenu(false); });
+  }
+
+  /* ---------- header links: one soft pill marks the page you are on and slides to the link under the pointer or the
+     keyboard, then back (Arsalan, image 79: no dot under the current page) ---------- */
+  const nav = hdr && $('.hdr__nav', hdr);
+  if (nav) {
+    const pill = document.createElement('span');
+    pill.className = 'hdr__pill'; pill.setAttribute('aria-hidden', 'true');
+    nav.prepend(pill); nav.classList.add('has-pill');
+    const cur = $('a[aria-current=page]', nav);
+    let at = null;
+    const place = (a, still) => {
+      if (!a || !a.offsetWidth) { pill.classList.remove('is-on'); at = null; return; }
+      const jump = still || !at; // from nothing it fades in where it is, never slides in from the left edge
+      if (jump) pill.style.transition = 'opacity .25s, background-color .35s, box-shadow .35s';
+      pill.style.setProperty('--px', a.offsetLeft + 'px');
+      pill.style.setProperty('--pw', a.offsetWidth + 'px');
+      if (jump) { void pill.offsetWidth; pill.style.transition = ''; }
+      pill.classList.add('is-on'); at = a;
+    };
+    nav.addEventListener('pointerover', e => { const a = e.target.closest('a'); if (a) place(a); });
+    nav.addEventListener('pointerleave', () => place(cur));
+    nav.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) place(e.target); });
+    nav.addEventListener('focusout', e => { if (!nav.contains(e.relatedTarget)) place(cur); });
+    place(cur, true);
+    if (window.ResizeObserver) new ResizeObserver(() => place(at || cur, true)).observe(nav);
+    if (document.fonts) document.fonts.ready.then(() => place(at || cur, true));
   }
 
   /* ---------- keyboard in a swipe row (the price cards on smaller screens): a card that takes focus while only partly
@@ -231,8 +259,9 @@
     }), { threshold: [0, .5] });
     plays.forEach(el => io.observe(el));
 
-    /* ---------- the feature cards open like apps: once a good part of a card's screen is in view its icon is pressed and
-       opens (aghaz.css, app-*). Cards of one row open one after another, left to right; then their demos start ---------- */
+    /* ---------- the feature cards' screens wake like an app's: once a good part of a card's screen is in view it lights up
+       and its content flows in (aghaz.css, scr-*). Cards of one row follow each other, left to right; then their demos
+       start (image 78: no zoom) ---------- */
     const scr = el => $('.fc__demo', el);
     const opens = new IntersectionObserver(es => {
       const row = new Set();
@@ -242,12 +271,13 @@
         apps.forEach(c => { if (!openAt.has(c) && Math.abs(scr(c).getBoundingClientRect().top - b.top) < 40) row.add(c); });
       });
       if (!row.size) return;
-      const list = [...row].map(c => { const s = scr(c); return { c, s, x: c.offsetLeft, k: s.firstElementChild.offsetWidth * .7 / Math.max(s.offsetWidth, s.offsetHeight) }; }).sort((a, b) => a.x - b.x);
-      list.forEach(({ c, s, k }, o) => {
-        c.style.setProperty('--ks', k.toFixed(4)); c.style.setProperty('--o', o);
-        c.classList.add('is-open'); opens.unobserve(s); openAt.set(c, performance.now() + 700 + o * 120);
+      const list = [...row].map(c => ({ c, s: scr(c), x: c.offsetLeft })).sort((a, b) => a.x - b.x);
+      list.forEach(({ c, s }, o) => {
+        c.style.setProperty('--o', o);
+        c.classList.add('is-open'); opens.unobserve(s); openAt.set(c, performance.now() + 1150 + o * 110);
+        setTimeout(() => c.classList.add('is-done'), 1250 + o * 110); // the flow is over: its mask goes
       });
-      setTimeout(later, 720 + list.length * 120);
+      setTimeout(later, 1170 + list.length * 110);
     }, { threshold: [.1, .2, .3, .4, .5, .6, .7, .8, .9, 1], rootMargin: '0px 0px -4% 0px' });
     apps.forEach(c => opens.observe(scr(c)));
   }
