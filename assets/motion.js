@@ -61,28 +61,89 @@
     t.focus({ preventScroll: true });
   });
 
-  /* ---------- reveals: .is-in once a block comes up starts its demo (the store builds, prices roll, lines draw). The
-     look itself is scroll-linked CSS that never hides anything ---------- */
+  /* ---------- reveals: the one scroll clock (aghaz.css .rv): a block moves while its top goes from the foot of the
+     screen to 70% of it (LEN: 30% of a screen, aghaz.css --rv-len). Here: what is on the screen as the page opens rises
+     once with it (.rv-now), after Back it is simply in place (.rv-end); only blocks near the screen tick (.far); a block
+     the page's end keeps below 70% gets a shorter window (--rv-len), so it still ends in place; .is-in starts a block's
+     demo (the store builds, prices roll, lines draw) as it settles; and where the browser cannot tie animations to the
+     scroll, the near blocks are moved from here on the same clock ---------- */
+  const LEN = .3;
+  const ease = t => 1 - (1 - t) * (1 - t) * (1 - t); // aghaz.css --rv-ease
   const rvs = $$('.rv');
+  const sdv = !!(window.CSS && CSS.supports && CSS.supports('(animation-timeline: view()) and (animation-range: cover 0px cover 10px)'));
   if (calm || !IO) rvs.forEach(el => el.classList.add('is-in'));
   else {
+    const back = !!(nav && nav.type === 'back_forward');
+    rvs.forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.top < innerHeight && (r.width || r.height)) el.classList.add(back || r.bottom <= 0 ? 'rv-end' : 'rv-now');
+    });
     // a sideways row (the price cards on phones) shows all its cards together, so a swipe never meets a blank slot
     const row = el => { const p = el.parentElement; return p && p.scrollWidth > p.clientWidth + 1 ? p : null; };
-    // blocks that start on one line come up together too (a taller card used to follow a moment later, so a stop there
-    // left the row uneven)
+    // blocks that start on one line come up together too, so a stop there never leaves the row uneven
     const mates = el => { const r = row(el); return Array.from(el.parentElement.children).filter(c => c === el || (c.classList.contains('rv') && (r || c.offsetTop === el.offsetTop))); };
     const seen = new IntersectionObserver(es => {
       const up = new Set();
       es.forEach(en => { if (en.isIntersecting) mates(en.target).forEach(el => up.add(el)); });
       up.forEach(el => { el.classList.add('is-in'); seen.unobserve(el); });
-    }, { rootMargin: '0px 0px -4% 0px', threshold: .06 });
+    }, { rootMargin: '0px 0px -18% 0px', threshold: .06 });
     rvs.forEach(el => seen.observe(el));
-    // the scroll-linked looks (headline words, the close, the footer letters) run only within about half a screen of
-    // view: far ones rest in their final place (.far, aghaz.css), the same thing they show once passed, and pick the
-    // look up again before they come back
-    if (window.CSS && CSS.supports('animation-timeline: view()')) {
-      const near = new IntersectionObserver(es => es.forEach(en => en.target.classList.toggle('far', !en.isIntersecting)), { rootMargin: '60% 0px' });
-      $$('.rvw, .close, [data-word]').forEach(el => near.observe(el));
+    // the page's end: what is on the screen there starts too, even if it never gets above the line
+    let maxY = 0, atEnd = false;
+    subs.push((y, H) => {
+      const end = y >= maxY - 2;
+      if (end && !atEnd) rvs.forEach(el => { if (!el.classList.contains('is-in') && el.getBoundingClientRect().top < H) { el.classList.add('is-in'); seen.unobserve(el); } });
+      atEnd = end;
+    });
+    measures.push(() => {
+      const H = innerHeight;
+      maxY = Math.max(0, root.scrollHeight - H);
+      rvs.forEach(el => {
+        let t = 0;
+        for (let n = el; n; n = n.offsetParent) t += n.offsetTop; // its place on the page, without the move itself
+        el._top = t;
+        const L = H - (t - maxY); // how far its top can still climb from the foot of the screen at the page's end
+        const short = L < H * LEN - 1 && L > -H;
+        if (short && L < 12) { el._len = 0; el.style.removeProperty('--rv-len'); if (!el._tail) { el._tail = 1; el.classList.add('rv-end'); } return; }
+        if (el._tail) { el._tail = 0; el.classList.remove('rv-end'); }
+        el._len = short ? L : 0;
+        if (short) el.style.setProperty('--rv-len', L.toFixed(1) + 'px'); else el.style.removeProperty('--rv-len');
+      });
+    });
+    // only what is near the screen ticks: the scroll-linked looks of far blocks rest in their final place (.far,
+    // aghaz.css), the same thing they show once passed, and pick the look up again before they come back
+    const live = new Set();
+    // no scroll timelines (Firefox): the near blocks move from here, on the same clock and curve (a block reads its place
+    // without its own move, el._ty)
+    const move = (el, top, H) => {
+      const p = clamp((H - top) / (el._len || H * LEN)), ty = (1 - ease(p)) * clamp(H * .05, 28, 56);
+      if (el._p === p) return;
+      el._p = p; el._ty = ty;
+      el.style.translate = ty > .05 ? `0 ${ty.toFixed(2)}px` : '';
+      if (el._wi) { const w = ease(clamp(p * 2)); el._wi.forEach(x => { x.style.transform = w < 1 ? `translate3d(0,${((1 - w) * 118).toFixed(1)}%,0)` : ''; }); }
+    };
+    const still = el => el.classList.contains('rv-now') || el.classList.contains('rv-end');
+    const toggle = en => {
+      const el = en.target;
+      el.classList.toggle('far', !en.isIntersecting);
+      if (en.isIntersecting) { live.add(el); if (!sdv && !still(el)) move(el, top(el), innerHeight); } // right away, also after a jump
+      else if (live.delete(el) && !sdv) { el.style.translate = ''; (el._wi || []).forEach(w => { w.style.transform = ''; }); el._ty = 0; el._p = -1; }
+    };
+    const nearRv = new IntersectionObserver(es => es.forEach(toggle), { rootMargin: '-50% 0px 60% 0px' });
+    rvs.forEach(el => nearRv.observe(el));
+    const nearBig = new IntersectionObserver(es => es.forEach(en => en.target.classList.toggle('far', !en.isIntersecting)), { rootMargin: '60% 0px' });
+    $$('.close, .ft5, [data-word]').forEach(el => nearBig.observe(el));
+    // where a block is on the screen, as the browser's own clock sees it: its place in the page (what a moving parent,
+    // like the footer's curtain, does is left out), and only inside a pinned scene its place on the screen
+    const top = el => el._stk ? el.getBoundingClientRect().top - (el._ty || 0) : el._top - (root.scrollTop || scrollY);
+    if (!sdv) {
+      $$('.rvw').forEach(el => { el._wi = $$('.wi', el); });
+      rvs.forEach(el => { for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) if (getComputedStyle(n).position === 'sticky') { el._stk = 1; break; } });
+      subs.push((y, H) => {
+        const at = [];
+        live.forEach(el => { if (!still(el)) at.push([el, top(el)]); }); // all reads, then all writes
+        at.forEach(([el, t]) => move(el, t, H));
+      });
     }
   }
 
@@ -113,11 +174,14 @@
         else if (s.mode === 'pin' && s.h - H >= 60) p = (y - s.top) / (s.h - H); // CSS contain
         else if (s.mode === 'pin') p = (y + H - s.top) / (H * .95);
         else if (s.mode === 'entry') p = (y + H - s.top) / Math.max(1, Math.min(s.h, H)); // while it comes in from the bottom (CSS entry: its height, or the screen's when it is taller)
+        else if (s.mode === 'clock') p = (y + H - s.top) / (H * LEN); // the one clock (reveals): its top from the foot of the screen to 70%
         else p = (y + H - s.top) / (s.h + H); // CSS cover
         p = clamp(p);
         if (Math.abs(p - s.p) < .0004) continue;
         s.p = p;
-        if (!sda) s.el.style.setProperty('--p', p.toFixed(4));
+        if (sda) continue;
+        s.el.style.setProperty('--p', p.toFixed(4));
+        if (s.mode === 'clock') s.el.style.setProperty('--pc', clamp((y + H - s.top) / (s.h + H)).toFixed(4)); // and while it crosses the screen
       }
     });
   }

@@ -7,6 +7,7 @@
   if (!M) return;
   const { $, $$, calm, fine, clamp, IO, subs, measures, remeasure, frame } = M;
   const root = document.documentElement;
+  const HERE = document.currentScript.src;
   const onMQ = (q, f) => (q.addEventListener ? q.addEventListener('change', f) : q.addListener(f));
   const shown = el => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
 
@@ -440,13 +441,18 @@
       e.preventDefault(); stop();
       move(-e.deltaX * (e.deltaMode === 1 ? 16 : 1));
     }, { passive: false });
-    // the keyboard: a pill that takes focus comes into view
+    // the keyboard: a pill that takes focus comes into view. Only the first list has tab stops, so the row moves inside
+    // one run (0 .. one list to the left) and never round the loop, which would show the pill's copy instead (18 Dec)
     mq.addEventListener('focusin', e => {
-      const a = e.target.closest('.lg'); if (!a) return;
+      const p = e.target.closest('.lg'), a = track.getAnimations().find(x => x.animationName === 'mq'), w = list.offsetWidth;
+      if (!p || !a || !w) return;
       mq.scrollLeft = 0;
-      const r = a.getBoundingClientRect(), q = mq.getBoundingClientRect(), pad = q.width * .08;
-      if (r.left < q.left + pad) move(q.left + pad - r.left);
-      else if (r.right > q.right - pad) move(q.right - pad - r.right);
+      const r = p.getBoundingClientRect(), q = mq.getBoundingClientRect(), pad = q.width * .08;
+      const dx = r.left < q.left + pad ? q.left + pad - r.left : r.right > q.right - pad ? q.right - pad - r.right : 0;
+      if (!dx) return;
+      const D = a.effect.getComputedTiming().duration, f = ((a.currentTime || 0) % D) / D;
+      const T = Math.min(-1, Math.max(1 - w, -(rev ? 1 - f : f) * w + dx)), g = -T / w; // the row's new place, px
+      a.currentTime = (rev ? 1 - g : g) * D + 4 * D;
     });
   });
 
@@ -741,21 +747,59 @@
     }));
   }
 
-  /* ---------- footer: Tab into it while it still comes out from under the close (the curtain, aghaz.css .ft5__in) ->
-     finish the curtain first, then show the focused link clear of the header, so it is never hidden under the close ---------- */
+  /* ---------- footer: Tab into it while it still comes out from under the close (the curtain, aghaz.css .ft5__in: done
+     once the footer's top is at 70% of the screen) -> finish the curtain first, then show the focused link clear of the
+     header, so it is never hidden under the close ---------- */
   const foot = $('.ft5'), footIn = $('.ft5__in', foot || document);
   const curtain = matchMedia('(min-width:768px) and (prefers-reduced-motion:no-preference)');
   if (foot && footIn) foot.addEventListener('focusin', e => {
     if (!curtain.matches || !(e.target instanceof Element)) return;
     const H = innerHeight, f = foot.getBoundingClientRect(), r = e.target.getBoundingClientRect();
     const shift = footIn.getBoundingClientRect().top - f.top; // how far the curtain still holds it up (0 once done)
-    const minBy = f.top - (H - Math.min(f.height, H));        // scroll at least this far (or may go back this far) to stay done
+    const minBy = f.top - H * .7;                             // scroll at least this far (or may go back this far) to stay done
     let by = Math.max(0, minBy);
     const t = r.top - shift - by, b = r.bottom - shift - by;  // where it lands once done
     if (b > H - 16) by += b - (H - 16);
     else if (t < 84) by = Math.max(minBy, by - (84 - t));
     if (Math.abs(by) > .5) scrollBy({ top: by, behavior: 'instant' });
   });
+
+  /* ---------- animated pictures (build.py lot()): the player and the picture's file come only when the spot is near and
+     shown (wide screens). It plays while on screen and rests otherwise; with less motion it is a still picture. One with
+     data-back opens once, then plays back to that frame and forward again, with a rest in between ---------- */
+  const lots = $$('[data-lot]');
+  if (lots.length && IO) {
+    const bring = {}; // one request per file
+    const need = src => bring[src] || (bring[src] = new Promise((ok, no) => {
+      const s = document.createElement('script');
+      s.src = src; s.onload = ok; s.onerror = no; document.head.append(s);
+    }));
+    const show = el => {
+      const { lot, box, still, back, hold, speed } = el.dataset;
+      Promise.all([need(new URL('vendor/lottie_light.min.js', HERE).href), need(lot)]).then(() => {
+        const an = window.lottie.loadAnimation({
+          container: el, renderer: 'svg', loop: !back, autoplay: false,
+          animationData: window.AghazLots[lot.match(/([^/]+)\.js$/)[1]],
+          rendererSettings: { viewBoxSize: box, preserveAspectRatio: 'xMidYMid meet' },
+        });
+        if (calm) { an.goToAndStop(+still, true); return; }
+        const last = an.totalFrames - 1;
+        let seen = false, fwd = true, rest = 0;
+        if (speed) an.setSpeed(+speed);
+        if (back) an.addEventListener('complete', () => {
+          rest = setTimeout(() => {
+            rest = 0; fwd = !fwd;
+            an.playSegments(fwd ? [+back, last] : [last, +back], true);
+            if (!seen) an.pause();
+          }, fwd ? +hold : 400);
+        });
+        an.goToAndStop(0, true);
+        new IntersectionObserver(([en]) => { seen = en.isIntersecting; if (!seen) an.pause(); else if (!rest) an.play(); }).observe(el);
+      }).catch(() => {}); // no picture: the space stays quiet
+    };
+    const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { io.unobserve(en.target); show(en.target); } }), { rootMargin: '100% 0px' });
+    lots.forEach(el => io.observe(el));
+  }
 
   remeasure();
 })();

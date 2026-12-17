@@ -8,8 +8,13 @@
   /* the row of the 9 parts: the open part sits in view (phones see only a few chips at once) */
   $$('[data-fnav]').forEach(row => {
     const cur = $('[aria-current="page"]', row);
-    if (!cur || row.scrollWidth <= row.clientWidth) return;
-    row.scrollLeft = Math.max(0, cur.offsetLeft - (row.clientWidth - cur.offsetWidth) / 2);
+    if (!cur) return;
+    let touched = false;
+    const centre = () => { if (!touched && row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, cur.offsetLeft - (row.clientWidth - cur.offsetWidth) / 2); };
+    ['pointerdown', 'touchstart', 'wheel'].forEach(t => row.addEventListener(t, () => { touched = true; }, { passive: true, once: true }));
+    centre();
+    if (document.fonts) document.fonts.ready.then(centre); // the chips grow a little when the web font arrives
+    new ResizeObserver(centre).observe(row);
   });
 
   const calm = M.calm, ease = 'cubic-bezier(.2,.8,.2,1)';
