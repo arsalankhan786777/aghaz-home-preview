@@ -157,6 +157,9 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
   .menu.is-open{animation:fade-in .35s var(--m-out)}
   .menu.is-closing{animation:fade-out .26s var(--m-out) forwards}
   .menu.is-open :is(.menu__nav a,.menu__end){animation:in-up .7s var(--m-out) calc(.05s + var(--k) * 45ms) backwards}
+  /* blocks that slide in are never the browser's scroll anchor (Firefox and Safari count the slide as a move and
+     shift the page by it, up to 28px, at the next layout: a hover then made the page jump and the "i" tips close) */
+  .js .rv{overflow-anchor:none}
   .js .rv:not(.rvw):not(.is-in){translate:0 28px}
   .js .rv.rvz:not(.is-in){translate:0 40px;scale:.94}
   .js .rv:not(.rvw).is-in{animation:rv-up .8s var(--m-out) var(--d,0s) backwards}

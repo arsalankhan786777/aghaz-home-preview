@@ -49,13 +49,15 @@
   /* ---------- the "i" tips: a small navy card by the button (pointer, keyboard focus or a tap); one at a time ---------- */
   const tip = document.createElement('div');
   tip.className = 'ptip'; tip.setAttribute('aria-hidden', 'true');
-  let tipFor = null, tipT = 0, lastPT = 'mouse';
+  let tipFor = null, tipT = 0, lastPT = 'mouse', pressTip = false, at = null;
   const place = () => {
     const r = tipFor.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, m = 10;
+    at = [r.left, r.top];
     const x = Math.min(innerWidth - w - m, Math.max(m, r.left + r.width / 2 - w / 2));
     const hdr = tipFor.closest('dialog') ? 0 : (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 0);
-    let y = r.top - h - 8;
-    if (y < hdr + m) y = r.bottom + 8;
+    let y = r.top - h - 8, below = false;
+    if (y < hdr + m) { y = r.bottom + 8; below = true; }
+    tip.classList.toggle('is-below', below); // its bridge to the button (CSS) sits on the button's side
     tip.style.setProperty('--x', Math.round(x) + 'px'); tip.style.setProperty('--y', Math.round(y) + 'px');
   };
   const showTip = b => {
@@ -79,19 +81,28 @@
   sec.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('[data-tip]'); if (b) showTip(b); });
   sec.addEventListener('pointerout', e => {
     if (e.pointerType !== 'mouse') return;
-    const b = e.target.closest('[data-tip]'); if (b && b === tipFor && !b.contains(e.relatedTarget)) hideTip();
+    // onto its own tip (to read it) it stays; anywhere else it goes
+    const b = e.target.closest('[data-tip]'); if (b && b === tipFor && !b.contains(e.relatedTarget) && !tip.contains(e.relatedTarget)) hideTip();
   });
+  tip.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') clearTimeout(tipT); });
+  tip.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && tipFor && !tipFor.contains(e.relatedTarget)) hideTip(); });
+  document.addEventListener('pointerdown', e => { pressTip = tip.contains(e.target); }, { capture: true, passive: true });
   sec.addEventListener('focusin', e => { const b = e.target.closest('[data-tip]'); if (b && b.matches(':focus-visible')) showTip(b); });
-  sec.addEventListener('focusout', e => { if (e.target === tipFor) hideTip(true); });
+  sec.addEventListener('focusout', e => { if (e.target === tipFor && !pressTip) hideTip(true); }); // a press inside the tip blurs its button
   document.addEventListener('click', e => {
+    if (tip.contains(e.target)) return; // a click on the tip itself (to select its words) keeps it
     const b = e.target.closest && e.target.closest('[data-tip]');
     if (!b) { if (tipFor) hideTip(true); return; }
     if (lastPT === 'mouse' && e.detail) { showTip(b); return; } // a mouse already shows it on hover
     if (tipFor === b) hideTip(true); else showTip(b);
   });
   addEventListener('keydown', e => { if (e.key === 'Escape' && tipFor) { const d = tipFor.closest('dialog'); hideTip(true); if (d) e.preventDefault(); } });
-  // anything that moves the button moves on without its tip
-  document.addEventListener('scroll', () => { if (tipFor) hideTip(true); }, { capture: true, passive: true });
+  // anything that moves the button moves on without its tip (a browser's sub-pixel nudge is not a move)
+  document.addEventListener('scroll', () => {
+    if (!tipFor) return;
+    const r = tipFor.getBoundingClientRect();
+    if (!at || Math.abs(r.left - at[0]) > 2 || Math.abs(r.top - at[1]) > 2) hideTip(true);
+  }, { capture: true, passive: true });
   addEventListener('resize', () => { if (tipFor) hideTip(true); }, { passive: true });
 
   /* ---------- the WhatsApp ways open under their row ---------- */
