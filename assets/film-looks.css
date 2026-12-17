@@ -1,0 +1,299 @@
+/* Aghaz Home: the 5 looks of the video section (video-1..5.html, written by _source/film_looks_css.py from
+   _source/film_looks.css.in; the markup is _source/film_looks.py). Every look plays the same film with the Home film's
+   controls (.flp). Scroll scenes run on the compositor where the browser ties animations to the scroll; elsewhere they
+   follow --p (film-looks.js, 0 to 1): the same keyframes, held at that point. With less motion every finished state
+   shows and nothing moves. */
+
+/* ---------- the section: the same white space as the Home film (--fi on top: the works row above ends --fi short of
+   one --sec; one --sec under it, the feature tour's round top covers the last --r-xl) ---------- */
+.fl{position:relative;background:#fff;overflow:clip;padding-top:var(--fi);padding-bottom:calc(var(--sec) + var(--r-xl));margin-bottom:calc(-1 * var(--r-xl));box-shadow:0 2px 0 #fff}
+.fl video{display:block;width:100%;height:100%;object-fit:cover}
+
+/* ---------- the player (a copy of the Home film's controls, under their own names) ---------- */
+/* the controls: the seek line and the time show while the pointer is on the film (always on touch screens); sound
+   and play stay. Turning the sound on starts the film again from its first frame */
+.flp__ui{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;gap:12px;padding:0 clamp(14px,1.6vw,26px) clamp(14px,1.6vw,26px)}
+.flp__bar{flex:1;min-width:0;display:flex;align-items:center;gap:16px;height:54px;padding:0 20px 0 22px;border-radius:999px;background:rgba(11,23,48,.56);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);opacity:0;transform:translate3d(0,8px,0);transition:opacity .3s,transform .45s var(--m-out)}
+.flp__seek{position:relative;flex:1;min-width:0;height:34px;display:flex;align-items:center;cursor:pointer;touch-action:none}
+.flp__seek:focus-visible{outline-offset:2px;border-radius:8px}
+.flp__track{position:relative;flex:1;height:4px;border-radius:999px;background:rgba(255,255,255,.26);overflow:hidden;transition:height .25s var(--m-out)}
+.flp__load,.flp__fill{position:absolute;inset:0;transform-origin:left;transform:scaleX(var(--s,0))}
+.flp__load{background:rgba(255,255,255,.32)}
+.flp__fill{background:#fff}
+.flp__knob{position:absolute;left:0;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);transform:translate3d(var(--kx,0px),0,0) scale(0);transition:transform .25s var(--m-out)}
+.flp__tip{position:absolute;left:0;bottom:30px;padding:6px 9px;border-radius:9px;background:rgba(11,23,48,.88);color:#fff;font:600 12.5px/1 var(--f);font-variant-numeric:tabular-nums;opacity:0;transform:translate3d(calc(var(--tx,0px) - 50%),6px,0);transition:opacity .2s,transform .3s var(--m-out);pointer-events:none;white-space:nowrap}
+/* away from the pointer the line moves a few times a second, so it glides between those steps */
+.flp:not(.is-hot) .flp__fill{transition:transform .26s linear}
+@media (pointer:fine) and (hover:hover){.js .flp{cursor:pointer}.flp__ui{cursor:default}}
+.flp__seek:is(:hover,.is-drag,:focus-visible) .flp__track{height:7px}
+.flp__seek:is(:hover,.is-drag,:focus-visible) .flp__knob{transform:translate3d(var(--kx,0px),0,0) scale(1)}
+.flp__seek:is(:hover,.is-drag) .flp__tip{opacity:1;transform:translate3d(calc(var(--tx,0px) - 50%),0,0)}
+.flp__time{flex:none;font:600 13.5px/1 var(--f);font-variant-numeric:tabular-nums;color:#fff}
+.flp:is(:hover,:focus-within) .flp__bar{opacity:1;transform:none}
+@media (hover:none){.flp__bar{opacity:1;transform:none}}
+.flp__btn{position:relative;display:grid;place-items:center;width:54px;height:54px;flex:none;border-radius:50%;background:rgba(255,255,255,.92);color:var(--navy-900);box-shadow:0 12px 30px -10px rgba(0,0,0,.5);transition:transform .35s var(--m-out),background-color .2s}
+.flp__btn:hover{transform:scale(1.07);background:#fff}
+.flp__btn:active{transform:scale(.94)}
+.flp__btn .ico{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;transition:opacity .25s,transform .45s var(--m-out)}
+.flp__btn .ico--play{margin-left:-8px}
+.flp__btn .ico--pause{stroke-width:2.8}
+.flp__btn .ico--mute,.flp__btn .ico--vol{stroke-width:2}
+/* the icons change with a short turn and fade, not a jump */
+.flp__btn :is(.ico--pause,.ico--vol){opacity:0;transform:scale(.4) rotate(-40deg)}
+.flp.is-playing .ico--play,.flp.is-sound .ico--mute{opacity:0;transform:scale(.4) rotate(40deg)}
+.flp.is-playing .ico--pause,.flp.is-sound .ico--vol{opacity:1;transform:none}
+@media (max-width:699.98px){
+  .flp__ui{gap:8px;padding:0 10px 10px}
+  .flp__bar{height:42px;gap:10px;padding:0 14px 0 16px}
+  .flp__btn{width:42px;height:42px}
+  .flp__btn .ico{width:19px;height:19px;margin:-9.5px 0 0 -9.5px}
+  .flp__btn .ico--play{margin-left:-7px}
+  .flp__time{font-size:12px}
+}
+.flp__ui .flp__btn:focus-visible,.flp__seek:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* ---------- the scenes: the keyframes below are held at --p where the browser cannot tie them to the scroll ---------- */
+@media (prefers-reduced-motion:no-preference){
+  .js .flx{animation-duration:1s;animation-timing-function:linear;animation-fill-mode:both;animation-play-state:paused;animation-delay:calc(var(--p,0) * -1s)}
+}
+@supports (animation-timeline:view()) and (animation-range:contain 0% contain 100%){
+  @media (prefers-reduced-motion:no-preference){
+    .js [data-fl]{view-timeline:--fl block}
+    .js .flx{animation-play-state:running;animation-delay:0s;animation-duration:auto;animation-timeline:--fl;animation-range:cover 0% cover 50%}
+  }
+  @media (prefers-reduced-motion:no-preference) and (min-width:900px) and (min-aspect-ratio:4/3){
+    .js .flx{animation-range:contain 0% contain 100%}
+  }
+}
+
+/* ---------- 1 Laptop: a closed laptop opens as you scroll; then its screen grows until the film fills the page (on
+   wide screens the section holds still while it happens). The laptop is drawn at 1000px and scaled (--lk at rest,
+   --lz when the screen fills the frame; film-looks.js measures them) ---------- */
+.lap__pin{position:relative;height:var(--lph,420px)}
+.lap__tgt{position:absolute;inset:var(--fi);visibility:hidden;pointer-events:none}
+.lap__cam{position:absolute;inset:0;transform-origin:50% 50%;transform:translate3d(0,var(--ly,0px),0) scale(var(--lk,.33))}
+.lap__stage{position:absolute;left:50%;top:50%;width:1000px;height:calc(38px + var(--sh,547px));margin:calc(-14px - var(--sh,547px) / 2) 0 0 -500px;perspective:3000px;perspective-origin:50% -11%}
+.lap__body{position:absolute;inset:0;transform-style:preserve-3d}
+.lap__lid{position:absolute;inset:0;transform-origin:50% 100%;transform-style:preserve-3d}
+.lap__back,.lap__bz{position:absolute;inset:0;border-radius:26px 26px 9px 9px;backface-visibility:hidden}
+.lap__back{transform:rotateY(180deg);background:var(--navy-800);box-shadow:inset 0 0 0 2px rgba(255,255,255,.07)}
+.lap__mark{position:absolute;left:50%;top:50%;width:128px;height:128px;margin:-64px 0 0 -64px;background:rgba(255,255,255,.2);-webkit-mask:url(img/aghaz-icon.svg) center/contain no-repeat;mask:url(img/aghaz-icon.svg) center/contain no-repeat}
+.lap__bz{background:#060c1a;box-shadow:inset 0 0 0 2px #1b2847}
+.lap__cam-dot{position:absolute;left:50%;top:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#22304d}
+.lap__scr{position:absolute;left:14px;top:14px;width:972px;height:var(--sh,547px);border-radius:10px;overflow:hidden;background:#000;backface-visibility:hidden;transform:translateZ(1px)}
+.lap__deck{position:absolute;left:-20px;right:-20px;top:100%;height:calc(.95 * (38px + var(--sh,547px)));transform-origin:50% 0;transform:rotateX(90deg);border-radius:0 0 24px 24px;background:var(--navy-800)}
+.lap__keys{position:absolute;left:9%;right:9%;top:6%;height:46%;border-radius:12px;background:#0a1429 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='66' height='58'%3E%3Crect x='3' y='3' width='60' height='52' rx='9' fill='%23182b52'/%3E%3C/svg%3E") 8px 8px/66px 58px repeat}
+.lap__pad{position:absolute;left:33%;right:33%;top:58%;bottom:7%;border-radius:16px;background:#172a4f;box-shadow:inset 0 0 0 2px rgba(255,255,255,.06)}
+.lap__lip{position:absolute;left:-20px;right:-20px;top:100%;height:16px;border-radius:0 0 20px 20px;background:#0d1a33;transform:translateZ(calc(.95 * (38px + var(--sh,547px))))}
+.lap__lip::after{content:"";position:absolute;left:50%;top:0;width:150px;height:6px;margin-left:-75px;border-radius:0 0 9px 9px;background:#081225}
+/* the controls sit over the screen (small screens), or over the whole frame once the screen fills it (wide) */
+.lap__ui{position:absolute;left:50%;top:calc(50% + var(--ly,0px));width:calc(972px * var(--lk,.33));height:calc(var(--sh,547px) * var(--lk,.33));transform:translate(-50%,-50%);border-radius:calc(10px * var(--lk,.33));opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+.lap.is-open .lap__ui,html:not(.js) .lap__ui{opacity:1;visibility:visible;transition:opacity .35s}
+@media (max-width:699.98px){.lap__ui .flp__time{display:none}}
+@media (prefers-reduced-motion:no-preference){
+  .js .lap__lid{animation-name:lap-lid-n}
+}
+@media (prefers-reduced-motion:reduce){.lap__ui{opacity:1;visibility:visible}}
+@media (prefers-reduced-motion:no-preference) and (min-width:900px) and (min-aspect-ratio:4/3){
+  .js .fl--1{padding-top:0;padding-bottom:calc(var(--sec) - var(--fi) + var(--r-xl))}
+  .js .lap{height:320svh}
+  .js .lap__pin{position:sticky;top:0;height:100svh}
+  .js .lap__ui{left:var(--fi);top:var(--fi);right:var(--fi);bottom:var(--fi);width:auto;height:auto;transform:none;border-radius:calc(10px * var(--lz,1))}
+  .js .lap__lid{animation-name:lap-lid}
+  .js .lap__cam{animation-name:lap-cam}
+  .js .lap__fade{animation-name:lap-fade}
+}
+@keyframes lap-lid-n{0%,22%{transform:rotateX(-88deg);animation-timing-function:cubic-bezier(.3,.05,.25,1)}88%,100%{transform:rotateX(0deg)}}
+@keyframes lap-lid{0%{transform:rotateX(-88deg);animation-timing-function:cubic-bezier(.3,.05,.25,1)}36%,100%{transform:rotateX(0deg)}}
+@keyframes lap-cam{0%{transform:translate3d(0,var(--ly0,0px),0) scale(var(--lk,.6))}30%,48%{transform:translate3d(0,var(--ly,0px),0) scale(var(--lk,.6));animation-timing-function:cubic-bezier(.5,0,.2,1)}86%,100%{transform:translate3d(0,0px,0) scale(var(--lz,1))}}
+@keyframes lap-fade{0%,58%{opacity:1}80%,100%{opacity:0}}
+
+/* ---------- 2 Phone turn: a phone plays the film while the order's notifications pop beside it in step with the film;
+   as you scroll it turns sideways and grows until the film fills the frame. The phone is a landscape box turned
+   upright (--s0 its size at rest, 1 = the frame); the film inside turns back the other way, so it always stands up,
+   and grows just enough to keep covering the turning screen ---------- */
+.pht__pin{padding:0 var(--fi)}
+.pht__stage{position:relative;aspect-ratio:16/9;max-height:calc(100svh - 2 * var(--fi));margin-inline:auto;border-radius:var(--r-xl);background:var(--brown-50);overflow:clip}
+.pht__phone{position:absolute;inset:0}
+.pht__scr{position:absolute;inset:0;border-radius:var(--r-xl);overflow:hidden;background:#000;transform:translateZ(0)}
+.pht__vw{position:absolute;inset:0}
+.pht__bz,.pht__isl,.pht__notes{display:none}
+.pht__ui{position:absolute;inset:0;border-radius:var(--r-xl)}
+.js .pht__stage{aspect-ratio:auto;max-height:none;height:var(--sth,560px)}
+.js .pht__phone{inset:auto;left:50%;top:50%;width:var(--pl,480px);height:var(--ps,246px);margin:calc(var(--ps,246px) / -2) 0 0 calc(var(--pl,480px) / -2);transform:rotate(-90deg) scale(var(--s0,1))}
+.js .pht__scr{border-radius:var(--rs,30px)}
+.js .pht__vw{transform:rotate(90deg) scale(var(--A,1.95))}
+.js .pht__bz{display:block;position:absolute;inset:calc(-11 * var(--u,1px));border-radius:calc(var(--rs,30px) + 11 * var(--u,1px));background:var(--navy-900);box-shadow:inset 0 0 0 calc(2 * var(--u,1px)) #26375a,0 calc(40 * var(--u,1px)) calc(70 * var(--u,1px)) calc(-30 * var(--u,1px)) rgba(11,23,48,.55)}
+/* the side buttons: on the box's long edges, so they show on the upright phone's sides */
+.js .pht__bz::before,.js .pht__bz::after{content:"";position:absolute;height:calc(4 * var(--u,1px));border-radius:4px;background:#26375a}
+.js .pht__bz::before{left:28%;width:13%;top:calc(-3 * var(--u,1px))}
+.js .pht__bz::after{left:30%;width:17%;bottom:calc(-3 * var(--u,1px))}
+.js .pht__isl{display:block;position:absolute;right:calc(9 * var(--u,1px));top:50%;width:calc(24 * var(--u,1px));height:calc(84 * var(--u,1px));margin-top:calc(-42 * var(--u,1px));border-radius:999px;background:#000}
+.js .pht__notes{display:block;position:absolute;inset:0;z-index:3;pointer-events:none}
+.js .pht__ui{inset:auto;left:50%;top:50%;width:var(--pwA,246px);height:var(--phA,480px);margin:calc(var(--phA,480px) / -2) 0 0 calc(var(--pwA,246px) / -2);border-radius:calc(var(--rs,30px) * var(--s0,1))}
+/* the notifications: the live order's journey, each one as the film reaches its moment */
+.fln{position:absolute;display:flex;align-items:center;gap:12px;width:min(300px,21vw);padding:13px 18px 13px 13px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(11,23,48,.06),0 24px 48px -22px rgba(11,23,48,.35);opacity:0;transform:translate3d(0,16px,0) scale(.94);transition:opacity .35s,transform .7s var(--m-spring)}
+.fln.is-on{opacity:1;transform:rotate(var(--r,0deg))}
+.fln__i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--navy-50);color:var(--navy-600)}
+.fln__i img,.fln__i .ico{width:22px;height:22px}
+.fln__i--img{overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px var(--line-sand)}
+.fln__i.fln__i--img img{width:100%;height:100%;object-fit:contain}
+.fln--blue .fln__i{background:var(--blue-50);color:var(--blue)}
+.fln--wa .fln__i{background:#e7f7ee}
+.fln--green .fln__i{background:var(--green-50);color:var(--green)}
+.fln__t{min-width:0}
+.fln__t b,.fln__t span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fln__t b{font:600 14.5px/1.3 var(--f);color:var(--navy-900)}
+.fln__t span{font:400 13px/1.35 var(--f);color:var(--muted)}
+/* small screens: one at a time, over the top of the phone's screen, like the phone's own */
+.fln{left:50%;top:calc(50% - var(--phA,480px) / 2 + 12px);width:calc(var(--pwA,246px) - 18px);margin-left:calc((var(--pwA,246px) - 18px) / -2);gap:10px;padding:9px 12px 9px 9px;border-radius:16px}
+.fln.is-on:not(.is-now){opacity:0;transform:translate3d(0,-10px,0) scale(.96)}
+.fln .fln__i{width:34px;height:34px;border-radius:10px}
+.fln .fln__i img,.fln .fln__i .ico{width:19px;height:19px}
+.fln .fln__t b{font-size:13.5px}
+.fln .fln__t span{font-size:12px}
+@media (prefers-reduced-motion:no-preference) and (min-width:900px) and (min-aspect-ratio:4/3){
+  .js .fl--2{padding-top:0;padding-bottom:calc(var(--sec) - var(--fi) + var(--r-xl))}
+  .js .pht{height:330svh}
+  .js .pht__pin{position:sticky;top:0;height:100svh;padding:var(--fi)}
+  .js .pht__stage{height:100%}
+  .js .pht__ui{inset:0;width:auto;height:auto;margin:0;border-radius:var(--r-xl);opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+  .js .pht.is-open .pht__ui{opacity:1;visibility:visible;transition:opacity .35s}
+  .js .pht__phone{animation-name:pht-turn}
+  .js .pht__vw{animation-name:pht-film}
+  .js .pht__fade{animation-name:pht-fade}
+  .js .pht__notes{animation-name:pht-notes}
+  /* wide: two rows beside the phone; the journey builds up and stays until the film starts again */
+  .js .fln{top:auto;margin:0;width:min(300px,21vw);gap:12px;padding:13px 18px 13px 13px;border-radius:20px}
+  .js .fln.is-on:not(.is-now){opacity:1;transform:rotate(var(--r,0deg))}
+  .js .fln .fln__i{width:42px;height:42px;border-radius:12px}
+  .js .fln .fln__i img,.js .fln .fln__i .ico{width:22px;height:22px}
+  .js .fln .fln__t b{font-size:14.5px}
+  .js .fln .fln__t span{font-size:13px}
+  .js .fln:nth-child(odd){left:auto;right:calc(50% + var(--pwA,300px) / 2 + var(--gx,48px))}
+  .js .fln:nth-child(even){left:calc(50% + var(--pwA,300px) / 2 + var(--gx,48px))}
+  .js .fln--1{top:15%;--r:-3deg;--gx:40px}
+  .js .fln--2{top:24%;--r:2.5deg;--gx:52px}
+  .js .fln--3{top:40%;--r:2deg;--gx:64px}
+  .js .fln--4{top:49%;--r:-2deg;--gx:36px}
+  .js .fln--5{top:65%;--r:-2.5deg;--gx:44px}
+  .js .fln--6{top:74%;--r:3deg;--gx:60px}
+}
+@keyframes pht-turn{0%,24%{transform:rotate(-90deg) scale(var(--s0))}28.00%{transform:rotate(-86.13deg) scale(min(calc(var(--s0) + (var(--s1) - var(--s0)) * 0.0430), calc(.9 / (var(--A) * 0.9977 + 0.0674)), calc(.9 / (0.0674 + 0.9977 / var(--A)))))}32.00%{transform:rotate(-75.94deg) scale(min(calc(var(--s0) + (var(--s1) - var(--s0)) * 0.1562), calc(.9 / (var(--A) * 0.9700 + 0.2430)), calc(.9 / (0.2430 + 0.9700 / var(--A)))))}36.00%{transform:rotate(-61.52deg) scale(min(calc(var(--s0) + (var(--s1) - var(--s0)) * 0.3164), calc(.9 / (var(--A) * 0.8790 + 0.4768)), calc(.9 / (0.4768 + 0.8790 / var(--A)))))}40.00%{transform:rotate(-45.00deg) scale(min(calc(var(--s0) + (var(--s1) - var(--s0)) * 0.5000), calc(.9 / (var(--A) * 0.7071 + 0.7071)), calc(.9 / (0.7071 + 0.7071 / var(--A)))))}44.00%{transform:rotate(-28.48deg) scale(min(calc(var(--s0) + (var(--s1) - var(--s0)) * 0.6836), calc(.9 / (var(--A) * 0.4768 + 0.8790)), calc(.9 / (0.8790 + 0.4768 / var(--A)))))}48.00%{transform:rotate(-14.06deg) scale(min(calc(var(--s0) + (var(--s1) - var(--s0)) * 0.8438), calc(.9 / (var(--A) * 0.2430 + 0.9700)), calc(.9 / (0.9700 + 0.2430 / var(--A)))))}52.00%{transform:rotate(-3.87deg) scale(min(calc(var(--s0) + (var(--s1) - var(--s0)) * 0.9570), calc(.9 / (var(--A) * 0.0674 + 0.9977)), calc(.9 / (0.9977 + 0.0674 / var(--A)))))}56.00%{transform:rotate(-0.00deg) scale(min(calc(var(--s0) + (var(--s1) - var(--s0)) * 1.0000), calc(.9 / (var(--A) * 0.0000 + 1.0000)), calc(.9 / (1.0000 + 0.0000 / var(--A)))))}60%{transform:rotate(0deg) scale(var(--s1));animation-timing-function:cubic-bezier(.45,0,.2,1)}88%,100%{transform:rotate(0deg) scale(1)}}
+@keyframes pht-film{0%,24%{transform:rotate(90deg) scale(calc(1.02 * max(1 / var(--A), var(--A))))}28.00%{transform:rotate(86.13deg) scale(calc(1.035 * max(0.0674 + 0.9977 / var(--A), 0.9977 * var(--A) + 0.0674)))}32.00%{transform:rotate(75.94deg) scale(calc(1.035 * max(0.2430 + 0.9700 / var(--A), 0.9700 * var(--A) + 0.2430)))}36.00%{transform:rotate(61.52deg) scale(calc(1.035 * max(0.4768 + 0.8790 / var(--A), 0.8790 * var(--A) + 0.4768)))}40.00%{transform:rotate(45.00deg) scale(calc(1.035 * max(0.7071 + 0.7071 / var(--A), 0.7071 * var(--A) + 0.7071)))}44.00%{transform:rotate(28.48deg) scale(calc(1.035 * max(0.8790 + 0.4768 / var(--A), 0.4768 * var(--A) + 0.8790)))}48.00%{transform:rotate(14.06deg) scale(calc(1.035 * max(0.9700 + 0.2430 / var(--A), 0.2430 * var(--A) + 0.9700)))}52.00%{transform:rotate(3.87deg) scale(calc(1.035 * max(0.9977 + 0.0674 / var(--A), 0.0674 * var(--A) + 0.9977)))}56.00%,100%{transform:rotate(0deg) scale(1)}}
+@keyframes pht-fade{0%,60%{opacity:1}80%,100%{opacity:0}}
+@keyframes pht-notes{0%,20%{opacity:1;transform:none}30%,100%{opacity:0;transform:scale(.92)}}
+
+/* ---------- 3 Theatre: a poster card plays a silent preview; the play button follows the pointer; a click opens the
+   film full screen (the card flies up to fill it), from its first frame, with sound. Esc, the cross or a click
+   outside put it back ---------- */
+.fl--3 .wrap{display:grid;justify-items:center}
+.th{position:relative;width:min(100%,calc((100svh - var(--hdr-h) - 2 * var(--fi)) * 16 / 9));aspect-ratio:16/9}
+.th__card{position:absolute;inset:0;z-index:1;border-radius:var(--r-xl);overflow:hidden;background:var(--navy-900);box-shadow:0 40px 80px -46px rgba(11,23,48,.6);cursor:pointer;isolation:isolate;transform-origin:0 0;transition:transform .62s var(--m-out),border-radius .62s var(--m-out),box-shadow .62s}
+.th__pic{position:absolute;inset:0;transition:transform 1.4s var(--m-out)}
+.th__veil{position:absolute;inset:0;background:rgba(11,23,48,.28);transition:opacity .5s}
+@media (hover:hover){.th__card:not(.is-open):hover .th__pic{transform:scale(1.035)}.th__card:not(.is-open):hover .th__veil{opacity:.55}}
+.th__play{position:absolute;left:50%;top:50%;z-index:3;display:grid;place-items:center;width:clamp(84px,8vw,118px);aspect-ratio:1;border-radius:50%;background:#fff;color:var(--navy-900);box-shadow:0 22px 50px -16px rgba(0,0,0,.55);transform:translate3d(calc(var(--mx,0px) - 50%),calc(var(--my,0px) - 50%),0);transition:scale .4s var(--m-out),opacity .3s}
+.th__play .ico{width:32%;height:32%;margin-left:7%}
+.th__card:hover .th__play,.th__play:focus-visible{scale:1.07}
+.th__play:focus-visible{outline:3px solid #fff;outline-offset:5px}
+.th__ring{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.75)}
+@media (prefers-reduced-motion:no-preference){.th.is-near .th__ring{animation:th-ring 2.4s var(--m-out) infinite}}
+@keyframes th-ring{from{transform:scale(1);opacity:.95}to{transform:scale(1.75);opacity:0}}
+.th.is-follow .th__card:not(.is-open){cursor:none}
+.th__len{position:absolute;left:clamp(14px,1.8vw,28px);bottom:clamp(14px,1.8vw,28px);z-index:2;display:flex;align-items:center;gap:8px;height:38px;padding:0 15px 0 12px;border-radius:999px;background:rgba(11,23,48,.62);color:#fff;font:600 14px/1 var(--f);font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:opacity .3s}
+.th__len .ico{width:19px;height:19px}
+.th__x{position:absolute;right:clamp(12px,1.4vw,20px);top:clamp(12px,1.4vw,20px);z-index:5;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--navy-900);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s,transform .35s var(--m-out)}
+.th__x .ico{width:22px;height:22px;stroke-width:2.2}
+.th__x:hover{transform:scale(1.07)}
+.th__x:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.th__card .flp__ui{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.th__card.is-open{position:fixed;inset:auto;left:var(--ox,0px);top:var(--oy,0px);width:var(--ow,100vw);height:var(--oh,56vw);z-index:31;border-radius:clamp(12px,1.4vw,20px);box-shadow:0 50px 140px -30px rgba(0,0,0,.7)}
+.th__card.is-open :is(.th__veil,.th__play,.th__len){opacity:0;pointer-events:none}
+.th__card.is-open :is(.th__x,.flp__ui){opacity:1;visibility:visible;transition:opacity .35s .25s}
+.th__back{position:fixed;inset:0;z-index:30;background:rgba(6,13,29,.94);opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
+.th__back.is-on{opacity:1;visibility:visible;transition:opacity .45s}
+/* while it is open the page sits above the header, the side bar and the bottom bars, and does not scroll */
+html.th-lock{overflow:hidden}
+html.th-lock .pg{z-index:95}
+@media (max-width:699.98px){.th__len{height:32px;font-size:12.5px}.th__x{width:42px;height:42px}}
+
+/* ---------- 4 Film reel: the film beside a strip of its 5 moments (the order's journey); the strip follows the film,
+   its holes roll while it plays, and a frame jumps the film to its moment ---------- */
+.reel{margin-inline:var(--fi);border-radius:var(--r-xl);background:var(--navy-900);color:#fff;padding:clamp(14px,1.8vw,30px)}
+.reel__in{display:grid;grid-template-columns:minmax(0,1fr) clamp(210px,18.5vw,300px);gap:clamp(14px,1.6vw,26px);height:clamp(460px,calc(100svh - var(--hdr-h) - 2 * var(--fi) - 2 * clamp(14px,1.8vw,30px)),880px)}
+.reel__main{position:relative;border-radius:clamp(14px,1.4vw,22px);overflow:hidden;background:#000}
+.reel__main video{position:absolute;inset:0}
+.reel__strip{position:relative;overflow:hidden;border-radius:16px;background:#040915;padding:0 28px}
+.reel__strip::before,.reel__strip::after{content:"";position:absolute;top:-52px;bottom:-52px;width:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='26'%3E%3Crect x='0' y='6' width='12' height='14' rx='3' fill='%23ffffff'/%3E%3C/svg%3E") 0 0/12px 26px repeat-y;opacity:.22;animation:reel-roll .9s linear infinite paused}
+.reel__strip::before{left:8px}
+.reel__strip::after{right:8px}
+.reel.is-playing .reel__strip::before,.reel.is-playing .reel__strip::after{animation-play-state:running}
+@media (prefers-reduced-motion:reduce){.reel__strip::before,.reel__strip::after{animation:none}}
+@keyframes reel-roll{to{transform:translate3d(0,26px,0)}}
+.reel__list{list-style:none;margin:0;padding:14px 0;height:100%;display:flex;flex-direction:column;gap:12px}
+.reel__list li{flex:1 1 0;min-height:0}
+.reel__f{position:relative;display:block;width:100%;height:100%;padding:0;border-radius:9px;overflow:hidden;background:#000;color:#fff;text-align:left;opacity:.5;box-shadow:0 0 0 0 rgba(255,255,255,0);transition:opacity .35s,box-shadow .35s,transform .45s var(--m-out)}
+.reel__f:hover{opacity:.85}
+.reel__f:focus-visible{opacity:1;outline:2px solid #fff;outline-offset:3px}
+.reel__f.is-now{opacity:1;box-shadow:0 0 0 2px #fff}
+.reel__img{position:absolute;inset:0}
+.reel__img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s var(--m-out)}
+.reel__f:hover .reel__img img{transform:scale(1.05)}
+.reel__bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.22)}
+.reel__bar i{position:absolute;inset:0;background:#fff;transform-origin:left;transform:scaleX(var(--f,0))}
+.reel__t{position:absolute;left:8px;bottom:10px;display:flex;align-items:center;gap:7px;max-width:calc(100% - 16px);padding:6px 9px;border-radius:8px;background:rgba(11,23,48,.74);font:600 12.5px/1 var(--f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reel__t b{font-weight:700;color:rgba(255,255,255,.6);font-variant-numeric:tabular-nums}
+@media (max-width:899.98px),(max-aspect-ratio:4/3){
+  .reel{padding:12px}
+  .reel__in{grid-template-columns:minmax(0,1fr);height:auto;gap:12px}
+  .reel__main{aspect-ratio:16/9}
+  /* small screens: the strip lies under the film and swipes sideways; its holes run along the top and the foot */
+  .reel__strip{padding:26px 0}
+  .reel__strip::before,.reel__strip::after{top:7px;bottom:auto;left:-52px;right:-52px;width:auto;height:12px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='12'%3E%3Crect x='6' y='0' width='14' height='12' rx='3' fill='%23ffffff'/%3E%3C/svg%3E");background-size:26px 12px;background-repeat:repeat-x;animation-name:reel-roll-x}
+  .reel__strip::after{top:auto;bottom:7px}
+  .reel__list{flex-direction:row;height:auto;padding:0 12px;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .reel__list::-webkit-scrollbar{display:none}
+  .reel__list li{flex:none;width:min(46vw,220px);aspect-ratio:16/10;scroll-snap-align:center}
+}
+@keyframes reel-roll-x{to{transform:translate3d(26px,0,0)}}
+
+/* ---------- 5 Mosaic: the film's first frame flies together from 12 pieces as you scroll (on wide screens the
+   section holds still while it does); once whole, the film comes alive ---------- */
+.mo__pin{padding:0 var(--fi)}
+.mo__frame{position:relative;width:min(100%,calc((100svh - var(--hdr-h) - 2 * var(--fi)) * 16 / 9));aspect-ratio:16/9;margin-inline:auto;perspective:1800px}
+.mo__tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);transform-style:preserve-3d;visibility:hidden}
+.mo__t{background:var(--navy-900) url(video/promo-poster.webp) no-repeat;background-size:400% 300%;background-position:calc(var(--c) * 100% / 3) calc(var(--r) * 50%);backface-visibility:hidden}
+.mo__t:nth-child(1){border-top-left-radius:var(--r-xl)}
+.mo__t:nth-child(4){border-top-right-radius:var(--r-xl)}
+.mo__t:nth-child(9){border-bottom-left-radius:var(--r-xl)}
+.mo__t:nth-child(12){border-bottom-right-radius:var(--r-xl)}
+.mo__film{position:absolute;inset:0;border-radius:var(--r-xl);overflow:hidden;background:var(--navy-900);transform:translateZ(0)}
+@media (prefers-reduced-motion:no-preference){
+  .js .mo__tiles{visibility:visible}
+  .js .mo__film{opacity:0;animation-name:mo-film-n}
+  .js .mo__t{animation-name:mo-t;animation-timing-function:cubic-bezier(.3,.1,.2,1)}
+  .js .mo:not(.is-alive) .mo__film{pointer-events:none}
+  .js .mo:not(.is-alive) .mo__film .flp__ui{visibility:hidden}
+}
+@media (prefers-reduced-motion:no-preference){
+  .js .mo__t.flx{animation-delay:calc(clamp(0, (var(--p,0) - var(--k) * .025) / .55, 1) * -1s)}
+}
+@media (prefers-reduced-motion:no-preference) and (min-width:900px) and (min-aspect-ratio:4/3){
+  .js .fl--5{padding-top:0;padding-bottom:calc(var(--sec) - var(--fi) + var(--r-xl))}
+  .js .mo{height:270svh}
+  .js .mo__pin{position:sticky;top:0;height:100svh;padding:calc(var(--hdr-h) + var(--fi)) var(--fi) var(--fi);display:grid;align-items:center}
+  .js .mo__film{animation-name:mo-film}
+  .js .mo__t.flx{animation-delay:calc(clamp(0, (var(--p,0) - var(--k) * .016) / .5, 1) * -1s)}
+}
+@supports (animation-timeline:view()) and (animation-range:contain 0% contain 100%){
+  @media (prefers-reduced-motion:no-preference){
+    .js .mo__t.flx{animation-delay:0s;animation-timing-function:cubic-bezier(.3,.1,.2,1);animation-range:cover calc(var(--k) * 1.25%) cover calc(27.5% + var(--k) * 1.25%)}
+  }
+  @media (prefers-reduced-motion:no-preference) and (min-width:900px) and (min-aspect-ratio:4/3){
+    .js .mo__t.flx{animation-range:contain calc(var(--k) * 1.6%) contain calc(50% + var(--k) * 1.6%)}
+  }
+}
+@keyframes mo-t{from{transform:translate3d(calc(var(--dx) * 100%),calc(var(--dy) * 100%),var(--dz)) rotateX(var(--rx)) rotateY(var(--ry)) rotate(var(--rz)) scale(.84)}to{transform:translate3d(0,0,0) rotateX(0deg) rotateY(0deg) rotate(0deg) scale(1)}}
+@keyframes mo-film{0%,70%{opacity:0}76%,100%{opacity:1}}
+@keyframes mo-film-n{0%,86%{opacity:0}96%,100%{opacity:1}}
