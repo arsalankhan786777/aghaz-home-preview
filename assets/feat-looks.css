@@ -1,0 +1,285 @@
+/* Aghaz Home: the 5 looks of the features section (feat-1..5.html, _source/feat_looks.py). Each holds the live demos
+   of aghaz.css (.dm ...) in a wrapper .xd that feat-looks.js plays (is-on) while the look shows it. Hidden states sit
+   behind .js; with less motion the fades stay and the moves go; without JS every feature shows with its demo. */
+
+/* the demo fills its wrapper; in a big frame it keeps its bento size in the middle (a chat stays phone-wide) */
+.xd{display:flex;flex-direction:column;min-width:0}
+.xd>.dm{flex:1}
+.xt__stage .dm{width:100%;max-width:600px;margin-inline:auto}
+:is(.xt__stage,.xs__frame) .dm--wa{width:100%;max-width:390px;margin-inline:auto}
+/* the one-card demos grow there, so the big frame does not look empty */
+.xt__stage .dm:not(.dm--store,.dm--wa)>*{zoom:1.16}
+.xs__frame .dm:not(.dm--store,.dm--wa)>*{zoom:1.3}
+.xd--store .phone{width:42%}
+
+/* ---------- 1 App tour: an app window, the features down its side bar ---------- */
+.xt{display:grid;grid-template-columns:minmax(236px,292px) minmax(0,1fr);border-radius:var(--r-lg);background:#fff;color:var(--ink);overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 60px 120px -60px rgba(0,0,0,.75)}
+.xt__side{position:relative;display:flex;flex-direction:column;gap:3px;padding:14px;background:var(--navy-800);box-shadow:inset -1px 0 0 rgba(255,255,255,.07)}
+.xt__tab{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px 8px 8px;border-radius:14px;color:rgba(255,255,255,.74);font:500 15px/1.25 var(--f);text-align:left;transition:background-color .25s,color .25s}
+.xt__tab:hover{background:rgba(255,255,255,.06);color:#fff}
+.xt__tab[aria-selected="true"]{background:rgba(255,255,255,.1);color:#fff}
+.xt__tab:focus-visible{outline-offset:-2px}
+.xt__ico{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.07);transition:background-color .25s,color .25s}
+.xt__ico .ico{width:18px;height:18px}
+.xt__tab[aria-selected="true"] .xt__ico{background:#fff;color:var(--navy-900)}
+/* the line that fills under the open feature while the tour moves on by itself */
+.xt__bar{position:absolute;left:56px;right:14px;bottom:6px;height:2px;border-radius:2px;background:var(--brown-300);transform:scaleX(0);transform-origin:left;opacity:0;pointer-events:none}
+.xt.is-auto .xt__tab[aria-selected="true"] .xt__bar{opacity:1;animation:xt-fill 7s linear forwards}
+.xt.is-auto:is(.is-held,:not(.is-seen)) .xt__tab[aria-selected="true"] .xt__bar{animation-play-state:paused}
+@keyframes xt-fill{to{transform:none}}
+.xt__main{display:grid;padding:clamp(20px,2.4vw,34px)}
+.xt__pane{grid-area:1/1;display:grid;grid-template-rows:auto minmax(0,1fr);gap:20px;min-width:0}
+.xt__txt{display:grid;gap:8px}
+.xt__h{font:800 clamp(24px,2.1vw,30px)/1.15 var(--f);letter-spacing:-.03em;color:var(--navy-900)}
+.xt__h a{display:inline-flex;align-items:center;gap:10px}
+.xt__h .ico{width:22px;height:22px;color:var(--navy-600);transition:transform .45s var(--m-out)}
+.xt__h a:hover .ico{transform:translate3d(3px,-3px,0)}
+.xt__p{max-width:60ch;font:400 16px/1.5 var(--f);color:var(--muted)}
+.xt__stage{display:flex;min-height:420px;border-radius:var(--r-md);background:#f3f5f9}
+.xt__stage .xd{flex:1}
+.xt__stage .dm{min-height:0}
+.js .xt__pane:not(.is-open){opacity:0;visibility:hidden}
+.js .xt__pane{transition:opacity .35s var(--m-out),visibility 0s .35s}
+.js .xt__pane.is-open{transition:opacity .5s var(--m-out) .05s,visibility 0s}
+@media (prefers-reduced-motion:no-preference){
+  .js .xt__pane:not(.is-open) .xt__txt{transform:translate3d(0,10px,0)}
+  .js .xt__txt{transition:transform .7s var(--m-out) .05s}
+}
+html:not(.js) .xt{grid-template-columns:minmax(0,1fr)}
+html:not(.js) .xt__side{display:none}
+html:not(.js) .xt__main{gap:44px}
+html:not(.js) .xt__pane{grid-area:auto}
+@media (max-width:1023.98px){
+  .xt{grid-template-columns:minmax(0,1fr)}
+  .xt__side{flex-direction:row;gap:6px;padding:10px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;box-shadow:inset 0 -1px 0 rgba(255,255,255,.07)}
+  .xt__side::-webkit-scrollbar{display:none}
+  .xt__tab{flex:none;min-height:44px;padding:6px 16px 6px 6px;border-radius:999px;white-space:nowrap;font-size:14.5px}
+  .xt__ico{width:32px;height:32px;border-radius:999px}
+  .xt__bar{left:44px;right:16px;bottom:4px}
+  .xt__main{padding:18px}
+  .xt__stage{min-height:340px}
+}
+@media (max-width:599.98px){
+  .xt__main{padding:14px}
+  .xt__h{font-size:23px}
+  .xt__p{font-size:15px}
+  .xt__stage .dm{padding:14px}
+}
+
+/* ---------- 2 Scroll story: the steps scroll by, the demo beside them holds still ---------- */
+.xs__steps{display:grid;gap:14px}
+.xs__step{position:relative;display:grid;gap:12px;align-content:start;padding:22px;border-radius:var(--r-lg);background:var(--navy-800);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.xs__ico{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.07);color:#fff;transition:background-color .4s,color .4s}
+.xs__ico .ico{width:22px;height:22px}
+.xs__h{font:700 clamp(22px,2.1vw,32px)/1.15 var(--f);letter-spacing:-.025em;color:#fff}
+.xs__h a{text-decoration:underline 2px transparent;text-underline-offset:6px;transition:text-decoration-color .25s}
+.xs__h a:hover{text-decoration-color:currentColor}
+.xs__p{max-width:46ch;font:400 16px/1.55 var(--f);color:rgba(255,255,255,.74)}
+.xs__dm{display:flex;margin-top:8px}
+.xs__dm .xd{flex:1}
+.xs__dm .dm{min-height:280px}
+.xs__stage{display:none}
+.xs.is-wide{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(40px,5vw,96px);align-items:start}
+.xs.is-wide .xs__steps{gap:0;padding-block:6vh}
+.xs.is-wide .xs__step{min-height:52vh;align-content:center;padding:0 0 0 30px;background:none;box-shadow:none}
+.xs.is-wide .xs__step::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:2px;border-radius:2px;background:rgba(255,255,255,.12);transition:background-color .4s}
+.xs.is-wide .xs__step.is-on::before{background:var(--brown-300)}
+.xs.is-wide .xs__step>*{opacity:.36;transition:opacity .45s,background-color .4s,color .4s}
+.xs.is-wide .xs__step.is-on>*{opacity:1}
+.xs.is-wide .xs__step.is-on .xs__ico{background:#fff;color:var(--navy-900)}
+.xs.is-wide .xs__dm{display:none}
+.xs.is-wide .xs__stage{display:block;position:sticky;top:max(calc(var(--hdr-h) + 20px),calc(50vh - 290px))}
+.xs__frame{display:grid;height:min(540px,calc(100vh - var(--hdr-h) - 110px));padding:clamp(16px,1.6vw,24px);border-radius:var(--r-lg);background:var(--navy-800);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 50px 100px -50px rgba(0,0,0,.7)}
+.xs__frame .xd{grid-area:1/1;min-height:0}
+.xs__frame .dm{min-height:0;height:100%}
+.js .xs__frame .xd:not(.is-shown){opacity:0;visibility:hidden}
+.js .xs__frame .xd{transition:opacity .4s var(--m-out),visibility 0s .4s}
+.js .xs__frame .xd.is-shown{transition:opacity .55s var(--m-out) .05s,visibility 0s}
+@media (prefers-reduced-motion:no-preference){
+  .js .xs__frame .xd:not(.is-shown){transform:translate3d(0,22px,0) scale(.97)}
+  .js .xs__frame .xd{transition:opacity .4s var(--m-out),transform .7s var(--m-out),visibility 0s .4s}
+  .js .xs__frame .xd.is-shown{transition:opacity .55s var(--m-out) .05s,transform .8s var(--m-out) .05s,visibility 0s}
+}
+.xs__dots{display:flex;justify-content:center;gap:9px;margin-top:16px}
+.xs__dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.22);transition:background-color .3s,transform .4s var(--m-out)}
+.xs__dots i.is-on{background:#fff;transform:scale(1.35)}
+@media (max-width:599.98px){.xs__step{padding:16px}.xs__dm .dm{padding:14px}}
+
+/* ---------- 3 Panels: 9 tall panels; the open one is wide and plays its demo ---------- */
+.xp{--n:9;--g:10px;--grow:6.4;--cw:calc((100cqw - (var(--n) - 1) * var(--g)) / (var(--n) - 1 + var(--grow)));display:flex;gap:var(--g);height:clamp(540px,66vh,620px);container-type:inline-size}
+.xp__p{position:relative;flex:1 1 0;min-width:0;border-radius:var(--r-lg);background:var(--navy-800);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);overflow:hidden;transition:flex-grow .75s var(--m-out),background-color .4s}
+.xp__p.is-open{flex-grow:var(--grow);background:var(--navy-700)}
+.xp__p:not(.is-open):hover{background:#15284e}
+.xp__tab{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:20px 0 26px calc((var(--cw) - 46px) / 2);border-radius:inherit;text-align:left}
+.xp__tab:focus-visible{outline-offset:-4px}
+.xp__p.is-open .xp__tab{pointer-events:none}
+.xp__ico{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.07);color:#fff;transition:background-color .35s,color .35s}
+.xp__ico .ico{width:22px;height:22px}
+.xp__p.is-open .xp__ico{background:#fff;color:var(--navy-900)}
+.xp__v{margin-left:12px;writing-mode:vertical-rl;rotate:180deg;font:600 17px/1.2 var(--f);letter-spacing:-.01em;color:rgba(255,255,255,.86);white-space:nowrap;transition:opacity .3s}
+.xp__p.is-open .xp__v{opacity:0}
+.xp__chev{display:none}
+/* the open panel's inside keeps the open width the whole time, so nothing reflows while the panel grows */
+.xp__body{position:absolute;top:0;bottom:0;left:0;width:calc(var(--cw) * var(--grow));padding:84px 28px 24px calc((var(--cw) - 46px) / 2)}
+.xp__in{display:flex;flex-direction:column;gap:10px;height:100%}
+.xp__h{font:700 clamp(22px,1.9vw,28px)/1.15 var(--f);letter-spacing:-.025em;color:#fff}
+.xp__h a{display:inline-flex;align-items:center;gap:10px}
+.xp__h .ico{width:20px;height:20px;transition:transform .45s var(--m-out)}
+.xp__h a:hover .ico{transform:translate3d(3px,-3px,0)}
+.xp__line{max-width:52ch;font:400 15.5px/1.5 var(--f);color:rgba(255,255,255,.74)}
+.xp__more{display:none}
+.xp__in .xd{flex:1;min-height:0;margin-top:8px}
+.xp__in .dm{min-height:0}
+.xp .xd--store .phone{width:38%}
+.js .xp__p:not(.is-open) .xp__body{opacity:0;visibility:hidden}
+.js .xp__body{transition:opacity .25s,visibility 0s .25s}
+.js .xp__p.is-open .xp__body{transition:opacity .45s var(--m-out) .2s,visibility 0s}
+@media (prefers-reduced-motion:no-preference){
+  .js .xp__p:not(.is-open) .xp__body{transform:translate3d(-14px,0,0)}
+  .js .xp__body{transition:opacity .25s,transform .25s,visibility 0s .25s}
+  .js .xp__p.is-open .xp__body{transition:opacity .45s var(--m-out) .2s,transform .7s var(--m-out) .2s,visibility 0s}
+}
+@media (prefers-reduced-motion:reduce){.xp__p{transition:background-color .4s}}
+html:not(.js) .xp{height:auto;flex-direction:column}
+html:not(.js) .xp__p{flex:none}
+html:not(.js) .xp__tab{display:none}
+html:not(.js) .xp__body{position:static;width:auto;padding:22px;grid-template-rows:1fr}
+html:not(.js) .xp__h{display:block}
+html:not(.js) .xp__in .dm{min-height:280px}
+/* tablets and phones: a list that opens one at a time */
+@media (max-width:1099.98px){
+  .xp{display:grid;height:auto;container-type:normal}
+  .xp__tab{position:relative;inset:auto;flex-direction:row;align-items:center;gap:14px;width:100%;padding:12px 16px 12px 12px}
+  .xp__p.is-open .xp__tab{pointer-events:auto}
+  .xp__v{flex:1;margin:0;writing-mode:horizontal-tb;rotate:none;white-space:normal;font-size:17px}
+  .xp__p.is-open .xp__v{opacity:1}
+  .xp__chev{display:block;width:20px;height:20px;color:rgba(255,255,255,.7);transition:rotate .45s var(--m-out)}
+  .xp__p.is-open .xp__chev{rotate:180deg}
+  .xp__body{position:static;display:grid;grid-template-rows:0fr;width:auto;padding:0;transform:none!important}
+  .xp__p.is-open .xp__body{grid-template-rows:1fr}
+  .xp__in{min-height:0;height:auto;overflow:hidden;padding:0 16px}
+  .xp__in .xd{flex:none;margin:6px 0 16px}
+  .xp__in .dm{min-height:280px}
+  .xp__h{display:none}
+  .xp__row{display:flex;align-items:flex-start;gap:14px}
+  .xp__line{flex:1}
+  .xp__more{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);transition:background-color .3s,color .3s}
+  .xp__more:hover{background:#fff;color:var(--navy-900)}
+  .xp__more .ico{width:17px;height:17px}
+  .xp .xd--store .phone{width:42%}
+  .js .xp__body{transition:grid-template-rows .5s var(--m-out),opacity .3s,visibility 0s .5s}
+  .js .xp__p.is-open .xp__body{transition:grid-template-rows .55s var(--m-out),opacity .45s .1s,visibility 0s}
+}
+@media (max-width:1099.98px){html:not(.js) .xp__body{padding:16px 0 4px}}
+@media (max-width:1099.98px) and (prefers-reduced-motion:reduce){.js .xp__body,.js .xp__p.is-open .xp__body{transition:opacity .3s,visibility 0s}}
+
+/* ---------- 4 Orbit: the features on a ring round a centre card ---------- */
+.xo{position:relative;max-width:1180px;height:700px;margin:clamp(8px,2vw,28px) auto 34px}
+.xo__path{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.xo__path ellipse{fill:none;stroke:rgba(255,255,255,.13);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.xo__nodes{position:absolute;inset:0}
+.xo__li{position:absolute;left:var(--x);top:var(--y);width:0;height:0}
+.xo__n{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:10px;width:156px;translate:-50% -28px;border-radius:16px;text-align:center}
+.xo__li--up .xo__n{flex-direction:column-reverse;translate:-50% calc(-100% + 28px)}
+.xo__n:focus-visible{outline-offset:4px}
+.xo__ico{position:relative;display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:50%;background:var(--navy-800);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);color:#fff;transition:background-color .35s,color .35s,scale .45s var(--m-out)}
+.xo__ico>.ico{width:22px;height:22px}
+.xo__n:hover .xo__ico{scale:1.07}
+.xo__n[aria-selected="true"] .xo__ico{background:#fff;color:var(--navy-900)}
+/* the ring that fills round the open feature while the orbit moves on by itself: two half rings turn into view, the
+   right one in the first half of the time, the left one in the second (transforms only, so the GPU draws it and an idle
+   page does no work) */
+.xo__ring{position:absolute;inset:-7px;pointer-events:none;opacity:0}
+.xo__half{position:absolute;top:0;bottom:0;width:50%;overflow:hidden}
+.xo__half:first-child{left:50%}
+.xo__half:last-child{left:0}
+.xo__half::before{content:"";position:absolute;top:0;width:200%;height:100%;box-sizing:border-box;border:2.5px solid transparent;border-bottom-color:var(--brown-300);border-left-color:var(--brown-300);border-radius:50%}
+.xo__half:first-child::before{right:0;transform:rotate(45deg);opacity:0}
+.xo__half:last-child::before{left:0;transform:rotate(225deg);opacity:0}
+.xo.is-auto .xo__n[aria-selected="true"] .xo__ring{opacity:1}
+.xo.is-auto .xo__n[aria-selected="true"] .xo__half:first-child::before{animation:xo-rr 6.5s linear forwards}
+.xo.is-auto .xo__n[aria-selected="true"] .xo__half:last-child::before{animation:xo-rl 6.5s linear forwards}
+.xo.is-auto:is(.is-held,:not(.is-seen)) .xo__n[aria-selected="true"] .xo__half::before{animation-play-state:paused}
+/* each half shows only once its arc has left the seam (the edge of a half ring sits on the cut and would show a dot) */
+@keyframes xo-rr{0%{transform:rotate(45deg);opacity:0}1%{opacity:1}50%,100%{transform:rotate(225deg);opacity:1}}
+@keyframes xo-rl{0%,50%{transform:rotate(225deg);opacity:0}51%{opacity:1}100%{transform:rotate(405deg);opacity:1}}
+.xo__name{max-width:150px;font:600 14px/1.3 var(--f);color:rgba(255,255,255,.76);transition:color .3s}
+.xo__n:hover .xo__name,.xo__n[aria-selected="true"] .xo__name{color:#fff}
+.xo__core{position:absolute;left:50%;top:50%;display:grid;width:min(500px,42%);transform:translate(-50%,-50%)}
+.xo__card{grid-area:1/1;display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:var(--r-lg);background:var(--navy-800);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 50px 100px -50px rgba(0,0,0,.75)}
+.xo__h{font:700 clamp(21px,1.7vw,25px)/1.2 var(--f);letter-spacing:-.02em;color:#fff}
+.xo__h a{display:inline-flex;align-items:center;gap:9px}
+.xo__h .ico{width:19px;height:19px;transition:transform .45s var(--m-out)}
+.xo__h a:hover .ico{transform:translate3d(3px,-3px,0)}
+.xo__p{font:400 15px/1.5 var(--f);color:rgba(255,255,255,.74)}
+.xo__card .xd{flex:1;margin-top:6px}
+.xo__card .dm{min-height:260px}
+.xo .xd--store .phone{width:36%}
+.js .xo__card:not(.is-open){opacity:0;visibility:hidden}
+.js .xo__card{transition:opacity .35s var(--m-out),visibility 0s .35s}
+.js .xo__card.is-open{transition:opacity .5s var(--m-out) .05s,visibility 0s}
+@media (prefers-reduced-motion:no-preference){
+  .js .xo__card:not(.is-open){transform:scale(.97)}
+  .js .xo__card{transition:opacity .35s var(--m-out),transform .6s var(--m-out),visibility 0s .35s}
+  .js .xo__card.is-open{transition:opacity .5s var(--m-out) .05s,transform .7s var(--m-out) .05s,visibility 0s}
+}
+html:not(.js) .xo{height:auto}
+html:not(.js) :is(.xo__path,.xo__nodes){display:none}
+html:not(.js) .xo__core{position:static;transform:none;width:auto;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+html:not(.js) .xo__card{grid-area:auto}
+/* tablets and phones: the features as a grid of buttons over the card */
+@media (max-width:1099.98px){
+  .xo{display:grid;gap:18px;max-width:720px;height:auto;margin:0 auto}
+  .xo__path{display:none}
+  .xo__nodes{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .xo__li{position:static;width:auto;height:auto}
+  .xo__n,.xo__li--up .xo__n{position:static;flex-direction:column;width:100%;height:100%;padding:12px 4px;gap:8px;translate:none;transition:background-color .3s}
+  .xo__n[aria-selected="true"]{background:rgba(255,255,255,.06)}
+  .xo__ico{width:46px;height:46px}
+  .xo__ring{inset:-6px}
+  .xo__name{font-size:12.5px}
+  .xo__core{position:static;width:auto;transform:none}
+}
+@media (min-width:700px) and (max-width:1099.98px){.xo__nodes{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (max-width:599.98px){.xo__card{padding:16px}.xo__card .dm{padding:14px}}
+
+/* ---------- 5 Big list: the names in big type; the open one's demo glides beside them ---------- */
+.xb{position:relative}
+.xb__list{border-top:1px solid rgba(255,255,255,.12)}
+.xb__row{position:relative;border-bottom:1px solid rgba(255,255,255,.12)}
+.xb__a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 22px;padding:22px 4px}
+.xb__a:focus-visible{outline-offset:-2px;border-radius:12px}
+.xb__ico{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.07);color:#fff;transition:background-color .35s,color .35s}
+.xb__ico .ico{width:22px;height:22px}
+.xb__t{min-width:0}
+.xb__h{font:700 clamp(26px,2.9vw,42px)/1.08 var(--f);letter-spacing:-.035em;color:#fff;transition:color .35s,translate .6s var(--m-out)}
+.xb__p{max-width:58ch;margin-top:8px;font:400 15.5px/1.5 var(--f);color:rgba(255,255,255,.68);transition:color .35s}
+.xb__go{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:#fff;transition:background-color .35s,color .35s,box-shadow .35s,rotate .5s var(--m-out)}
+.xb__go .ico{width:18px;height:18px}
+.xb__a:hover .xb__go{background:#fff;color:var(--navy-900);box-shadow:none;rotate:45deg}
+.xb__row .xd{margin:0 0 24px 70px}
+.xb__row .dm{min-height:260px}
+/* with a mouse on a wide screen (feat-looks.js): the names on the left, the open one's demo beside them */
+.xb.is-float{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:clamp(36px,4.5vw,80px)}
+.xb.is-float .xb__list{grid-column:1}
+.xb.is-float .xb__row{position:static}
+.xb.is-float .xd{position:absolute;top:0;right:0;width:calc((100% - clamp(36px,4.5vw,80px)) / 2.25);height:420px;margin:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.xb.is-float .xb__row.is-on .xd{opacity:1;visibility:visible;transition:opacity .45s var(--m-out),visibility 0s;will-change:translate}
+.xb.is-float .dm{height:100%;min-height:0;box-shadow:0 50px 100px -40px rgba(0,0,0,.7)}
+.xb.is-float .xd--store .phone{width:40%}
+/* while the mouse is on the list the other names step back */
+.xb.is-float.is-hover .xb__row:not(.is-on) .xb__h{color:rgba(255,255,255,.44)}
+.xb.is-float.is-hover .xb__row:not(.is-on) .xb__p{color:rgba(255,255,255,.42)}
+.xb.is-float .xb__row.is-on .xb__ico{background:#fff;color:var(--navy-900)}
+.xb.is-float .xb__row.is-on .xb__go{background:#fff;color:var(--navy-900);box-shadow:none;rotate:45deg}
+@media (prefers-reduced-motion:no-preference){
+  .xb.is-float .xb__row.is-on .xb__h{translate:10px 0}
+  .xb.is-float .xd{scale:.94;transition:opacity .3s,scale .45s var(--m-out),visibility 0s .3s}
+  .xb.is-float .xb__row.is-on .xd{scale:1;transition:opacity .45s var(--m-out),scale .6s var(--m-out),visibility 0s}
+}
+@media (max-width:699.98px){
+  .xb__a{grid-template-columns:minmax(0,1fr) auto;padding:18px 2px}
+  .xb__ico{display:none}
+  .xb__row .xd{margin:0 0 20px}
+  .xb__row .dm{padding:14px}
+}

@@ -206,10 +206,12 @@
     hooks.set(host, on => (on ? run() : reset()));
   });
   const hook = (el, on) => { const h = hooks.get(el); if (h) h(on); };
+  // the features looks (feat-looks.js) play their own demos (data-play="own"), one at a time as the look shows it
+  window.AghazDemos = { set: (el, on) => { if (!el || el.classList.contains('is-on') === on) return; el.classList.toggle('is-on', on); hook(el, on); } };
 
   /* ---------- the little demos play while their panel or card is on screen, and rest while away. One starts once the
      page rests (a short pause): a demo costs frames, and while the page moves the scroll comes first ---------- */
-  const plays = $$('[data-play]');
+  const plays = $$('[data-play]:not([data-play="own"])');
   if (calm || !IO) plays.forEach(el => { el.classList.add('is-on'); hook(el, true); });
   else {
     const wait = new Set();

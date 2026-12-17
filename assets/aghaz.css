@@ -637,47 +637,47 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
 /* the demo motion: each plays from the start when its panel arrives, and rests while it is away */
 @media (prefers-reduced-motion:no-preference){
   .js [data-play]:not(.is-on) .dm *{animation-play-state:paused!important}
-  .js .fc.is-on .secs::before{animation:sec-hl 7.5s var(--m-out) infinite}
-  .js .fc.is-on .phone__in{animation:phone-sc 7.5s var(--m-ease) infinite}
+  .js :is(.fc,.xd).is-on .secs::before{animation:sec-hl 7.5s var(--m-out) infinite}
+  .js :is(.fc,.xd).is-on .phone__in{animation:phone-sc 7.5s var(--m-ease) infinite}
   .js .tick li{opacity:0;transform:translate3d(0,10px,0)}
-  .js .fc.is-on .tick li{animation:rise .7s var(--m-out) calc(.15s + var(--k) * 110ms) forwards}
+  .js :is(.fc,.xd).is-on .tick li{animation:rise .7s var(--m-out) calc(.15s + var(--k) * 110ms) forwards}
   .js .tick i{transform:scale(.4);opacity:0}
-  .js .fc.is-on .tick i{animation:pop .6s var(--m-spring) calc(.55s + var(--k) * 140ms) forwards}
+  .js :is(.fc,.xd).is-on .tick i{animation:pop .6s var(--m-spring) calc(.55s + var(--k) * 140ms) forwards}
   .js .trk__fill{transform:scaleX(0)}
   .js .trk__vw{transform:translate3d(0,0,0)}
   .js .trk__steps i{transform:scale(.55)}
   .js :is(.trk__steps,.trk2) i::after{content:"";position:absolute;inset:0;border-radius:50%;background:#c9d0dc}
-  .js .fc.is-on .trk__fill{animation:trk-fill 4.2s var(--m-ease) .3s forwards}
-  .js .fc.is-on .trk__vw{animation:trk-van 4.2s var(--m-ease) .3s forwards}
-  .js .fc.is-on .trk__steps i{animation:dot-on .5s var(--m-spring) forwards}
-  .js .fc.is-on .trk__steps i::after{animation:dot-c .3s var(--m-ease) forwards}
-  .js .fc.is-on .trk__steps li:nth-child(2) i,.js .fc.is-on .trk__steps li:nth-child(2) i::after{animation-delay:1.35s}
-  .js .fc.is-on .trk__steps li:nth-child(3) i,.js .fc.is-on .trk__steps li:nth-child(3) i::after{animation-delay:2.82s}
-  .js .fc.is-on .trk__steps li:nth-child(4) i,.js .fc.is-on .trk__steps li:nth-child(4) i::after{animation-delay:4.29s}
+  .js :is(.fc,.xd).is-on .trk__fill{animation:trk-fill 4.2s var(--m-ease) .3s forwards}
+  .js :is(.fc,.xd).is-on .trk__vw{animation:trk-van 4.2s var(--m-ease) .3s forwards}
+  .js :is(.fc,.xd).is-on .trk__steps i{animation:dot-on .5s var(--m-spring) forwards}
+  .js :is(.fc,.xd).is-on .trk__steps i::after{animation:dot-c .3s var(--m-ease) forwards}
+  .js :is(.fc,.xd).is-on .trk__steps li:nth-child(2) i,.js :is(.fc,.xd).is-on .trk__steps li:nth-child(2) i::after{animation-delay:1.35s}
+  .js :is(.fc,.xd).is-on .trk__steps li:nth-child(3) i,.js :is(.fc,.xd).is-on .trk__steps li:nth-child(3) i::after{animation-delay:2.82s}
+  .js :is(.fc,.xd).is-on .trk__steps li:nth-child(4) i,.js :is(.fc,.xd).is-on .trk__steps li:nth-child(4) i::after{animation-delay:4.29s}
   .js .trk__u{opacity:0;transform:translate3d(0,6px,0)}
-  .js .fc.is-on .trk__u{animation:rise .6s var(--m-spring) 4.5s forwards}
+  .js :is(.fc,.xd).is-on .trk__u{animation:rise .6s var(--m-spring) 4.5s forwards}
   .js .ok,.js .https{opacity:0;transform:translate3d(0,8px,0) scale(.96)}
   .js .fld__a{text-decoration-color:transparent}
   .js .fld__b{opacity:0;transform:translate3d(0,6px,0)}
-  .js .fc.is-on .fld__a{animation:strike .5s linear .9s forwards}
-  .js .fc.is-on .fld__sweep{animation:sweep 1s var(--m-ease) .5s}
-  .js .fc.is-on .fld__b{animation:rise .7s var(--m-out) 1.35s forwards}
-  .js .fc.is-on .ok{animation:rise .6s var(--m-spring) 1.9s forwards}
+  .js :is(.fc,.xd).is-on .fld__a{animation:strike .5s linear .9s forwards}
+  .js :is(.fc,.xd).is-on .fld__sweep{animation:sweep 1s var(--m-ease) .5s}
+  .js :is(.fc,.xd).is-on .fld__b{animation:rise .7s var(--m-out) 1.35s forwards}
+  .js :is(.fc,.xd).is-on .ok{animation:rise .6s var(--m-spring) 1.9s forwards}
   .js .spark__line{stroke-dashoffset:1}
-  .js .fc.is-on .spark__line{animation:draw 1.6s var(--m-ease) .2s forwards}
+  .js :is(.fc,.xd).is-on .spark__line{animation:draw 1.6s var(--m-ease) .2s forwards}
   .js .bars b{transform:scaleX(0)}
-  .js .fc.is-on .bars b{animation:grow 1.1s var(--m-out) calc(.5s + var(--k) * 120ms) forwards}
-  .js .fc.is-on .prod__ph img{animation:zoom-in 1.4s var(--m-out) .1s backwards}
+  .js :is(.fc,.xd).is-on .bars b{animation:grow 1.1s var(--m-out) calc(.5s + var(--k) * 120ms) forwards}
+  .js :is(.fc,.xd).is-on .prod__ph img{animation:zoom-in 1.4s var(--m-out) .1s backwards}
   .js .prod__dots i{transform:scale(0)}
-  .js .fc.is-on .prod__dots i{animation:pop .5s var(--m-spring) calc(.5s + var(--k) * 90ms) forwards}
-  .js .fc.is-on .stock i{animation:blink 1.6s ease-in-out 1s infinite}
+  .js :is(.fc,.xd).is-on .prod__dots i{animation:pop .5s var(--m-spring) calc(.5s + var(--k) * 90ms) forwards}
+  .js :is(.fc,.xd).is-on .stock i{animation:blink 1.6s ease-in-out 1s infinite}
   .js .ppl li{opacity:0;transform:translate3d(0,10px,0)}
-  .js .fc.is-on .ppl li{animation:rise .6s var(--m-out) calc(.15s + var(--k) * 120ms) forwards}
+  .js :is(.fc,.xd).is-on .ppl li{animation:rise .6s var(--m-out) calc(.15s + var(--k) * 120ms) forwards}
   .js .code__d i::after{transform:scale(0)}
-  .js .fc.is-on .code__d i::after{animation:code-d 4.5s var(--m-spring) infinite both;animation-delay:calc(.8s + var(--k) * 150ms)}
+  .js :is(.fc,.xd).is-on .code__d i::after{animation:code-d 4.5s var(--m-spring) infinite both;animation-delay:calc(.8s + var(--k) * 150ms)}
   .js .url b::after{content:"";position:absolute;inset:0 -2px 0 0;background:#f4f6fa;border-left:2px solid var(--navy-600)}
-  .js .fc.is-on .url b::after{animation:uncover 1.1s steps(19) .3s forwards}
-  .js .fc.is-on .https{animation:rise .6s var(--m-spring) 1.6s forwards}
+  .js :is(.fc,.xd).is-on .url b::after{animation:uncover 1.1s steps(19) .3s forwards}
+  .js :is(.fc,.xd).is-on .https{animation:rise .6s var(--m-spring) 1.6s forwards}
 }
 @keyframes pop{to{opacity:1;transform:none}}
 @keyframes sec-hl{0%,14%{transform:translate3d(0,0,0)}20%,34%{transform:translate3d(0,100%,0)}40%,54%{transform:translate3d(0,200%,0)}60%,74%{transform:translate3d(0,300%,0)}80%,94%{transform:translate3d(0,400%,0)}100%{transform:translate3d(0,0,0)}}
