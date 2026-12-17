@@ -262,9 +262,9 @@ th .ptw,.l4-l .ptw{display:flex;width:max-content}
 .l4-v{justify-content:center;text-align:center;font:500 14px/1.35 var(--f);color:#2a313d;border-bottom:1px solid var(--line)}
 .l4-v[data-c="2"]{color:#fff;border-bottom-color:rgba(255,255,255,.09)}
 .l4-r:last-child>.l4-x{border-bottom:0}
-/* each group's title: its own icon on a navy tile, then the name */
+/* each group's title: its own icon (no tile, his 17 Dec ask), then the name */
 .l4-g{gap:12px;padding-top:34px;padding-bottom:12px;font:700 17px/1.2 var(--f);letter-spacing:-.01em;color:var(--navy-900)}
-.l4-gi{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:11px;background:#fff;color:var(--navy-600);box-shadow:0 1px 2px rgba(11,23,48,.06)}
+.l4-gi{display:grid;place-items:center;flex:none;color:var(--navy-600)}
 .l4-gi .ico{width:19px;height:19px}
 .l4-r.is-major .l4-l{font-weight:600;color:var(--navy-900)}
 .nw{white-space:nowrap}
@@ -282,7 +282,7 @@ th .ptw,.l4-l .ptw{display:flex;width:max-content}
   .l4-r:not(.l4-r--h):not(.l4-r--g):hover>.l4-x{background:rgba(11,23,48,.035)}
   .l4-r:not(.l4-r--h):not(.l4-r--g):hover>.l4-v[data-c="2"]{background:rgba(255,255,255,.07)}
 }
-.pl--4 .l4-v[data-c="2"] .no{background:rgba(255,255,255,.1);color:rgba(255,255,255,.5)}
+.pl--4 .l4-v[data-c="2"] .no{background:rgba(255,255,255,.16);color:#fff}
 
 /* the bar under the header (wide screens): the same columns as the grid */
 .l4-mini,.l4-tabs,.l4-cards,.l4-buy{display:none}
