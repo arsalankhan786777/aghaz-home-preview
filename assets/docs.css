@@ -55,7 +55,7 @@ html:not(.js) .doc__bar{display:none}
 .dside__g{display:grid;gap:1px;padding-bottom:14px;margin-bottom:14px;box-shadow:0 1px 0 var(--line)}
 .dside__g:last-child{box-shadow:none;margin-bottom:0}
 .dside__g b{display:flex;align-items:center;gap:10px;margin-bottom:6px;font:700 12px/1.2 var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--brown-500)}
-.dside__i{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:9px;background:var(--navy-50);color:var(--navy-600)}
+.dside__i{display:grid;place-items:center;flex:none;width:28px;height:28px;color:var(--navy-600)}
 .dside__i .ico{width:15px;height:15px}
 .dside a{display:block;padding:8px 12px;border-radius:10px;font:500 14.5px/1.35 var(--f);color:#3a4250;transition:background-color .2s,color .2s}
 .dside a:hover{background:var(--brown-50);color:var(--navy-900)}
@@ -139,8 +139,8 @@ html:not(.js) .doc__bar{display:none}
 
 /* Before / Next and "Still stuck?" */
 .pager--doc{margin-top:clamp(40px,4vw,60px);background:none}
-.pager--doc .pgr{background:var(--brown-50);box-shadow:none}
-.pager--doc .pgr:hover{box-shadow:0 26px 44px -32px rgba(11,23,48,.45)}
+.pager--doc .pgr{background:#fff}
+.pager--doc .pgr:hover{box-shadow:0 20px 40px -30px rgba(11,23,48,.45)}
 .pager--doc .pgr__i{background:#fff}
 .doc__main .band{margin-top:14px}
 
