@@ -68,12 +68,14 @@
   else {
     // a sideways row (the price cards on phones) shows all its cards together, so a swipe never meets a blank slot
     const row = el => { const p = el.parentElement; return p && p.scrollWidth > p.clientWidth + 1 ? p : null; };
-    const seen = new IntersectionObserver(es => es.forEach(en => {
-      if (!en.isIntersecting) return;
-      const r = row(en.target);
-      (r ? Array.from(r.children).filter(c => c.classList.contains('rv')) : [en.target])
-        .forEach(el => { el.classList.add('is-in'); seen.unobserve(el); });
-    }), { rootMargin: '0px 0px -4% 0px', threshold: .06 });
+    // blocks that start on one line come up together too (a taller card used to follow a moment later, so a stop there
+    // left the row uneven)
+    const mates = el => { const r = row(el); return Array.from(el.parentElement.children).filter(c => c === el || (c.classList.contains('rv') && (r || c.offsetTop === el.offsetTop))); };
+    const seen = new IntersectionObserver(es => {
+      const up = new Set();
+      es.forEach(en => { if (en.isIntersecting) mates(en.target).forEach(el => up.add(el)); });
+      up.forEach(el => { el.classList.add('is-in'); seen.unobserve(el); });
+    }, { rootMargin: '0px 0px -4% 0px', threshold: .06 });
     rvs.forEach(el => seen.observe(el));
     // the scroll-linked looks (headline words, the close, the footer letters) run only within about half a screen of
     // view: far ones rest in their final place (.far, aghaz.css), the same thing they show once passed, and pick the

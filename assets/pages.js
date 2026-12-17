@@ -39,24 +39,6 @@
     }));
   });
 
-  /* about: the story lights up word by word as it moves up the screen (reduced motion: all lit) */
-  const reads = $$('[data-read]');
-  if (reads.length && !calm) {
-    let rq = 0;
-    const paint = () => {
-      rq = 0;
-      const vh = innerHeight;
-      reads.forEach(p => {
-        const r = p.getBoundingClientRect();
-        const t = (vh * .86 - r.top) / (r.height + vh * .38);
-        p.style.setProperty('--p', Math.max(0, Math.min(1, t)).toFixed(3));
-      });
-    };
-    addEventListener('scroll', () => { if (!rq) rq = requestAnimationFrame(paint); }, { passive: true });
-    addEventListener('resize', () => { if (!rq) rq = requestAnimationFrame(paint); });
-    paint();
-  }
-
   /* contact: the form checks each field with the live words, then shows its state. The preview sends nothing */
   $$('[data-send]').forEach(form => {
     const fields = $$('input, textarea', form);

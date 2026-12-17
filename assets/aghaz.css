@@ -148,7 +148,7 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
 /* ---------- reveals: nothing waits hidden (fades that waited for a timer left blank sections on fast phone flicks).
    Blocks wait a little low (the feature cards a little small too) and settle once they come up (motion.js marks .is-in,
    which also starts the small demos): one short run on the compositor each, nothing ticks while the page scrolls.
-   Headline words rise out of their masks exactly as fast as the page moves, where the browser ties animations to the
+   Headline lines rise out of their masks exactly as fast as the page moves, where the browser ties animations to the
    scroll; motion.js marks .far on headings over half a screen away so only the near ones tick (scroll-linked blocks
    too cost a slow phone ~16 ms a frame) ---------- */
 .ws{display:inline-block;overflow:hidden;vertical-align:bottom;padding:.14em .07em .2em;margin:-.14em -.07em -.2em}
@@ -163,8 +163,10 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
      shift the page by it, up to 28px, at the next layout: a hover then made the page jump and the "i" tips close) */
   .js .rv{overflow-anchor:none}
   .js .rv:not(.rvw):not(.is-in){translate:0 28px}
+  .js .rv.rvz{transform-origin:50% 0} /* grows from its top edge: tall and short cards of a row keep one top line */
   .js .rv.rvz:not(.is-in){translate:0 40px;scale:.94}
-  .js .rv:not(.rvw).is-in{animation:rv-up .8s var(--m-out) var(--d,0s) backwards}
+  /* no delay per card: the cards of one row stay level at every moment (Arsalan, image 72) */
+  .js .rv:not(.rvw).is-in{animation:rv-up .8s var(--m-out) backwards}
   .js .rv.rvz.is-in{animation-name:rv-zoom}
 }
 @keyframes wi-up{from{transform:translate3d(0,118%,0)}}
@@ -174,8 +176,10 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
 @keyframes rise{to{opacity:1;transform:none}}
 @supports (animation-timeline:view()) and (animation-range:cover 0% cover 10%){
   @media (prefers-reduced-motion:no-preference){
-    .js .rvw:not(.far){view-timeline:--w block}
-    .js .rvw:not(.far) .wi{animation:wi-up linear both;animation-timeline:--w;animation-range:cover calc(min(var(--i),12) * 1.2%) cover calc(14% + min(var(--i),12) * 1.2%)}
+    /* each word follows its own line coming onto the screen, so the words of a line are level at every moment and done
+       once the line is fully on the screen (Arsalan, image 72: with a stagger they stood at different heights) */
+    .js .rvw:not(.far) .ws{view-timeline:--w block}
+    .js .rvw:not(.far) .wi{animation:wi-up linear both;animation-timeline:--w;animation-range:entry 0% entry 92%}
   }
 }
 /* the individual translate and scale properties, so a card's own transform (hover, press) is never touched */
@@ -494,7 +498,7 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
 .trk{position:relative;margin:16px 0 4px}
 .trk__line{position:absolute;left:12.5%;right:12.5%;top:7px;height:3px;border-radius:3px;background:#e3e7ef}
 .trk__fill{position:absolute;inset:0;border-radius:inherit;background:var(--navy-600);transform-origin:left}
-.trk__vw{position:absolute;inset:0;transform:translate3d(100%,0,0)}
+.trk__vw{position:absolute;inset:0;z-index:2;transform:translate3d(100%,0,0)}
 .trk__van{position:absolute;left:0;top:50%;display:grid;place-items:center;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--navy-600);color:#fff;box-shadow:0 0 0 4px #fff}
 .trk__van .ico{width:14px;height:14px}
 .trk__steps{position:relative;display:grid;grid-template-columns:repeat(4,1fr)}
