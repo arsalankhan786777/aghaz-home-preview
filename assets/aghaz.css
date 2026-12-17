@@ -178,7 +178,7 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
   .js .rv{overflow-anchor:none}
   .js .rv:not(.rvw):not(.is-in){translate:0 28px}
   .js .rv.rvz{transform-origin:50% 0} /* grows from its top edge: tall and short cards of a row keep one top line */
-  .js .rv.rvz:not(.is-in){translate:0 40px;scale:.94}
+  .js .rv.rvz:not(.is-in){translate:0 40px} /* no zoom anywhere (image 78) */
   /* no delay per card: the cards of one row stay level at every moment (Arsalan, image 72) */
   .js .rv:not(.rvw).is-in{animation:rv-up .8s var(--m-out) backwards}
   .js .rv.rvz.is-in{animation-name:rv-zoom}
@@ -198,7 +198,7 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
 }
 /* the individual translate and scale properties, so a card's own transform (hover, press) is never touched */
 @keyframes rv-up{from{translate:0 28px}}
-@keyframes rv-zoom{from{translate:0 40px;scale:.94}}
+@keyframes rv-zoom{from{translate:0 40px}}
 
 /* ---------- 1. hero: navy stage; the dashboard and the two photos stand straight, no tilt (Arsalan, image 74). The dashboard
    grows the last bit to full size as the page moves ---------- */
@@ -471,25 +471,36 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
   .fc{grid-column:auto}
 }
 
-/* ---------- the feature cards come in calmly and their screens wake like an app's (image 73: "does not feel like app";
-   image 78: the zoom from an app icon "looks very weird", so nothing zooms or scales). A card rises into place; its screen
-   waits dark. Once a good part of it is in view (home.js: .is-open) the screen lights up and its content flows in from
-   the top with a soft edge, part by part, like an app drawing its first screen; then the demo starts. Cards of one row
-   follow each other, left to right (--o). Flat (image 74); only opacity, translate and a mask move ---------- */
-@media (prefers-reduced-motion:no-preference){
-  .js .fc.rvz{--ao:calc(var(--o,0) * 110ms)}
-  .js .fc.rvz:not(.is-in){translate:0 48px;scale:none} /* not the zoom reveal (.rvz scale .94) */
-  .js .fc.rvz.is-in{animation:fc-up .9s var(--m-out) backwards}
-  .js .fc.rvz .fc__demo{border-radius:var(--r-md);background:rgba(255,255,255,.055)}
-  .js .fc.rvz:not(.is-open) .dm{opacity:0}
-  .js .fc.rvz.is-open .dm{animation:scr-on .55s var(--m-ease) var(--ao) backwards}
-  .js .fc.rvz.is-open:not(.is-done) .dm>*{-webkit-mask:linear-gradient(#000 40%,transparent 60%) 0 0/100% 250% no-repeat;mask:linear-gradient(#000 40%,transparent 60%) 0 0/100% 250% no-repeat;animation:scr-flow .9s var(--m-out) calc(var(--ao) + .14s + var(--n,0) * 90ms) backwards}
-  .js .fc.rvz .dm>:nth-child(2){--n:1}
-  .js .fc.rvz .dm>:nth-child(3){--n:2}
+/* ---------- the feature cards (images 73, 78, 83): nothing is ever blank. Every screen shows its full first state from
+   the first frame and plays on from there. While the page moves, a card glides up into place and its screen glides a
+   little further inside its tray: a soft depth, like Apple's product pages. The cards of one row share one start and one
+   range (fixed px from the moment their top comes up), so they are level at every stop. Only translate moves: no zoom,
+   no tilt, no fade (images 74, 78). With a mouse, a soft light follows the pointer along the borders (home.js) ---------- */
+.bento>.fc{isolation:isolate}
+.fc__demo{border-radius:var(--r-md)}
+@supports not ((animation-timeline:view()) and (animation-range:entry 0px entry 10px)){
+  @media (prefers-reduced-motion:no-preference){
+    .js .bento>.fc.fc.rv:not(.is-in){translate:0 72px}
+    .js .bento>.fc.fc.rv.is-in{animation:fc-up 1.1s var(--m-out) backwards}
+    .js .bento>.fc.rv.is-in .fc__txt{animation:fc-tx 1.2s var(--m-out) backwards}
+    .js .bento>.fc.rv.is-in .dm:not(.dm--wa)>*{animation:fc-in 1.35s var(--m-out) backwards}
+  }
 }
-@keyframes fc-up{from{translate:0 48px}}
-@keyframes scr-on{from{opacity:0}}
-@keyframes scr-flow{from{opacity:0;translate:0 14px;-webkit-mask-position:0 100%;mask-position:0 100%}}
+@supports (animation-timeline:view()) and (animation-range:entry 0px entry 10px){
+  @media (prefers-reduced-motion:no-preference){
+    .js .bento>.fc.fc.rv{view-timeline:--fc block;animation:fc-up linear both;animation-timeline:view();animation-range:entry 0px entry 560px}
+    .js .bento>.fc.rv .fc__txt{animation:fc-tx linear both;animation-timeline:--fc;animation-range:entry 0px entry 640px}
+    .js .bento>.fc.rv .dm:not(.dm--wa)>*{animation:fc-in linear both;animation-timeline:--fc;animation-range:entry 40px entry 700px}
+  }
+}
+@keyframes fc-up{from{translate:0 96px}}
+@keyframes fc-tx{from{translate:0 30px}}
+@keyframes fc-in{from{translate:0 42px}}
+@media (hover:hover) and (pointer:fine){
+  .bento>.fc::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:radial-gradient(560px circle at var(--mx,50%) var(--my,-300px),rgba(140,170,255,.1),rgba(140,170,255,0) 62%);opacity:0;transition:opacity .4s}
+  .bento>.fc::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;padding:1px;pointer-events:none;background:radial-gradient(380px circle at var(--mx,50%) var(--my,-300px),rgba(255,255,255,.62),rgba(255,255,255,0) 64%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:0;transition:opacity .4s}
+  .bento.is-lit>.fc::after,.bento>.fc:hover::before{opacity:1}
+}
 
 /* the mini demos: white UI on a light tray; they play while their card is on screen */
 .dm{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:250px;padding:18px;border-radius:var(--r-md);background:#f3f5f9;color:var(--ink);overflow:hidden}
@@ -518,6 +529,7 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
 .phone__grid span{color:var(--navy-600);font-weight:600}
 /* 2 orders */
 .ui--list{padding:6px}
+.tick{position:relative;overflow:hidden}
 .tick li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;row-gap:2px;align-items:center;padding:9px 7px;border-radius:9px}
 .tick li+li{border-top:1px solid var(--line)}
 .tick b{grid-row:1/3;font:700 12px/1 var(--f);color:var(--navy-900)}
@@ -607,7 +619,7 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
   .js [data-chat].is-snap .wa__list{transition:none}
   .js [data-chat] .wa__day{transition:opacity .3s}
   .js [data-chat].is-moved .wa__day{opacity:0}
-  .js [data-chat].is-out .wa__list{opacity:0}
+  .js [data-chat].is-out .wm:not(.is-keep){opacity:0;transition:opacity .4s var(--m-out)} /* the first message stays (image 83) */
   .js [data-chat] .wm{opacity:0;transform:translate3d(0,10px,0) scale(.94);transition:opacity .25s var(--m-out),transform .45s var(--m-spring)}
   .js [data-chat] .wm.is-in{opacity:1;transform:none}
   .js [data-chat] .wm__tk{color:#8696a0;transition:color .3s}
@@ -623,12 +635,18 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
 .fld{position:relative;display:grid;gap:6px;padding:12px;border-radius:10px;background:#f6f7fa;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
 .fld__a{font:400 12.5px/1.3 var(--f);color:#646d7d;text-decoration:line-through;text-decoration-color:#c2410c}
 .fld__b{font:600 13.5px/1.35 var(--f);color:var(--navy-900)}
+@supports (background-clip:text) or (-webkit-background-clip:text){
+  .fld__b{background:linear-gradient(100deg,var(--navy-900) 40%,#3b7bea 50%,var(--navy-900) 60%) 100% 0/260% 100% no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent}
+}
 .fld__sweep{position:absolute;top:0;bottom:0;left:0;width:40%;background:rgba(255,255,255,.75);transform:translate3d(-110%,0,0) skewX(-18deg);opacity:0}
 .ok{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 10px;border-radius:999px;background:var(--navy-50);color:var(--navy-600);font:600 11.5px/1 var(--f)}
 .ok .ico{width:14px;height:14px}
 /* 6 marketing */
 .ui--chart{padding:14px}
-.spark{width:100%;height:84px;overflow:visible}
+.spark__w{position:relative;display:block}
+.spark{display:block;width:100%;height:84px;overflow:visible}
+.spark__dot{position:absolute;right:0;top:calc(14 / 90 * 100%);width:10px;height:10px;margin:-5px -5px 0 0;border-radius:50%;background:var(--navy-600);box-shadow:0 0 0 3px #fff}
+.spark__dot::after{content:"";position:absolute;inset:-6px;border-radius:50%;background:rgba(30,58,110,.28);opacity:0}
 .spark__area{fill:rgba(30,58,110,.08)}
 .spark__line{fill:none;stroke:var(--navy-600);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0}
 .bars{display:grid;gap:9px;margin-top:12px}
@@ -639,15 +657,16 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
 .bars em{font-style:normal;text-align:right;color:var(--navy-900);font-weight:600}
 /* 7 products */
 .ui--prod{display:grid;grid-template-columns:44% 1fr;grid-template-rows:1fr auto;column-gap:14px;row-gap:8px;padding:12px;align-items:end}
-.prod__ph{grid-row:1/3;display:block;border-radius:10px;overflow:hidden;aspect-ratio:1}
-.prod__ph img{width:100%;height:100%;object-fit:cover}
+.prod__ph{position:relative;grid-row:1/3;display:block;border-radius:10px;overflow:hidden;aspect-ratio:1}
+.prod__ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s var(--m-out)}
+.prod__ph img.is-on{opacity:1}
 .prod__t{display:grid;gap:4px;align-self:end}
 .prod__t b{font:600 14px/1.2 var(--f);color:var(--navy-900)}
 .prod__t span{font:600 13px/1 var(--f);color:var(--brown-600)}
 .prod__m{display:grid;gap:9px;align-self:start}
 .prod__dots{display:flex;gap:6px}
-.prod__dots i{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--line)}
-.prod__dots i:first-child{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--navy-900)}
+.prod__dots i{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--line);transition:box-shadow .45s var(--m-out)}
+.prod__dots i.is-on{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--navy-900)}
 .stock{display:inline-flex;align-items:center;gap:6px;justify-self:start;padding:6px 9px;border-radius:999px;background:#e6f3eb;color:var(--green);font:600 11px/1 var(--f)}
 .stock i{width:6px;height:6px;border-radius:50%;background:currentColor}
 /* 8 team */
@@ -668,70 +687,86 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
 .ui--url{display:grid;gap:10px;padding:14px}
 .url{display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:999px;background:#f4f6fa;box-shadow:inset 0 0 0 1px var(--line);font:500 13.5px/1 var(--f);color:var(--navy-900)}
 .url .ico{width:15px;height:15px;color:var(--green);stroke-width:2.2}
-.url b{position:relative;overflow:hidden;font-weight:600;padding-block:2px;margin-block:-2px} /* room so the clip never touches the letters */
-.url__t{display:block}
+.url__r{position:relative;display:block;flex:1;min-width:0;height:calc(1em + 4px);overflow:hidden;font-weight:600;margin-block:-2px} /* room so the clip never touches the letters */
+.url__r>span{display:block;padding-block:2px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .https{display:inline-flex;align-items:center;gap:5px;justify-self:start;padding:6px 10px;border-radius:999px;background:#e6f3eb;color:var(--green);font:600 11.5px/1 var(--f)}
 .https .ico{width:13px;height:13px;stroke-width:2.6}
 .dm__note{font:400 13px/1.45 var(--f);color:var(--muted);padding-inline:2px}
-/* the demo motion: each plays from the start when its panel arrives, and rests while it is away */
+/* the demo motion (image 83: never blank). Each demo shows its full first state at rest, with or without a script, and
+   plays on from there while its card is on screen: the list takes new orders, the van drives its route, the line draws
+   over its own shade, the code types in. Off screen it rests where it is */
 @media (prefers-reduced-motion:no-preference){
-  .js [data-play]:not(.is-on) .dm *{animation-play-state:paused!important}
+  .js [data-play]:not(.is-on) .dm>* *{animation-play-state:paused!important}
+  /* 1 store: the sections are picked one by one and the phone scrolls to each */
   .js :is(.fc,.xd).is-on .secs::before{animation:sec-hl 7.5s var(--m-out) infinite}
   .js :is(.fc,.xd).is-on .phone__in{animation:phone-sc 7.5s var(--m-ease) infinite}
-  .js .tick li{opacity:0;transform:translate3d(0,10px,0)}
-  .js :is(.fc,.xd).is-on .tick li{animation:rise .7s var(--m-out) calc(.15s + var(--k) * 110ms) forwards}
-  .js .tick i{transform:scale(.4);opacity:0}
-  .js :is(.fc,.xd).is-on .tick i{animation:pop .6s var(--m-spring) calc(.55s + var(--k) * 140ms) forwards}
-  .js .trk__fill{transform:scaleX(0)}
-  .js .trk__vw{transform:translate3d(0,0,0)}
-  .js .trk__steps i{transform:scale(.55)}
+  /* 2 orders (home.js): a new order comes in at the top, the list glides down one row, each status moves on */
+  .js .tick.is-step>li{translate:0 calc(-1 * var(--h,0px))}
+  .js .tick.is-step.is-go>li{translate:none;transition:translate .8s var(--m-out)}
+  .js .tick li.is-new{animation:row-new 2.6s var(--m-out)}
+  /* 3 couriers: the van drives Booked → Delivered, waits, and starts the next parcel. It starts on its way */
+  .js .trk__fill{transform:scaleX(.6667)}
+  .js .trk__vw{transform:translate3d(66.67%,0,0)}
+  .js .trk__steps i{transition:transform .3s}
   .js :is(.trk__steps,.trk2) i::after{content:"";position:absolute;inset:0;border-radius:50%;background:#c9d0dc}
-  .js :is(.fc,.xd).is-on .trk__fill{animation:trk-fill 4.2s var(--m-ease) .3s forwards}
-  .js :is(.fc,.xd).is-on .trk__vw{animation:trk-van 4.2s var(--m-ease) .3s forwards}
-  .js :is(.fc,.xd).is-on .trk__steps i{animation:dot-on .5s var(--m-spring) forwards}
-  .js :is(.fc,.xd).is-on .trk__steps i::after{animation:dot-c .3s var(--m-ease) forwards}
-  .js :is(.fc,.xd).is-on .trk__steps li:nth-child(2) i,.js :is(.fc,.xd).is-on .trk__steps li:nth-child(2) i::after{animation-delay:1.35s}
-  .js :is(.fc,.xd).is-on .trk__steps li:nth-child(3) i,.js :is(.fc,.xd).is-on .trk__steps li:nth-child(3) i::after{animation-delay:2.82s}
-  .js :is(.fc,.xd).is-on .trk__steps li:nth-child(4) i,.js :is(.fc,.xd).is-on .trk__steps li:nth-child(4) i::after{animation-delay:4.29s}
-  .js .trk__u{opacity:0;transform:translate3d(0,6px,0)}
-  .js :is(.fc,.xd).is-on .trk__u{animation:rise .6s var(--m-spring) 4.5s forwards}
-  .js .ok,.js .https{opacity:0;transform:translate3d(0,8px,0) scale(.96)}
-  .js .fld__a{text-decoration-color:transparent}
-  .js .fld__b{opacity:0;transform:translate3d(0,6px,0)}
-  .js :is(.fc,.xd).is-on .fld__a{animation:strike .5s linear .9s forwards}
-  .js :is(.fc,.xd).is-on .fld__sweep{animation:sweep 1s var(--m-ease) .5s}
-  .js :is(.fc,.xd).is-on .fld__b{animation:rise .7s var(--m-out) 1.35s forwards}
-  .js :is(.fc,.xd).is-on .ok{animation:rise .6s var(--m-spring) 1.9s forwards}
-  .js .spark__line{stroke-dashoffset:1}
-  .js :is(.fc,.xd).is-on .spark__line{animation:draw 1.6s var(--m-ease) .2s forwards}
-  .js .bars b{transform:scaleX(0)}
-  .js :is(.fc,.xd).is-on .bars b{animation:grow 1.1s var(--m-out) calc(.5s + var(--k) * 120ms) forwards}
-  .js :is(.fc,.xd).is-on .prod__ph img{animation:zoom-in 1.4s var(--m-out) .1s backwards}
-  .js .prod__dots i{transform:scale(0)}
-  .js :is(.fc,.xd).is-on .prod__dots i{animation:pop .5s var(--m-spring) calc(.5s + var(--k) * 90ms) forwards}
+  .js .trk__steps i::after{opacity:0}
+  .js .trk__steps li:nth-child(4) i{transform:scale(.7)}
+  .js .trk__steps li:nth-child(4) i::after{opacity:1}
+  .js :is(.fc,.xd).is-on .ui--track *{animation-duration:7s;animation-timing-function:var(--m-ease);animation-iteration-count:infinite;animation-delay:-3.08s;animation-fill-mode:both}
+  .js :is(.fc,.xd).is-on .ui--track .trk__fill{animation-name:trk-fill}
+  .js :is(.fc,.xd).is-on .ui--track .trk__vw{animation-name:trk-van}
+  .js :is(.fc,.xd).is-on .ui--track li:nth-child(2) i{animation-name:trk-i2}
+  .js :is(.fc,.xd).is-on .ui--track li:nth-child(3) i{animation-name:trk-i3}
+  .js :is(.fc,.xd).is-on .ui--track li:nth-child(4) i{animation-name:trk-i4}
+  .js :is(.fc,.xd).is-on .ui--track li:nth-child(2) i::after{animation:trk-c2 7s linear -3.08s infinite both}
+  .js :is(.fc,.xd).is-on .ui--track li:nth-child(3) i::after{animation:trk-c3 7s linear -3.08s infinite both}
+  .js :is(.fc,.xd).is-on .ui--track li:nth-child(4) i::after{animation:trk-c4 7s linear -3.08s infinite both}
+  .js :is(.fc,.xd).is-on .ui--track .trk__u .ico{animation-name:trk-ok}
+  /* 5 AI: a light runs over the field, the corrected address shines, the note lifts */
+  .js :is(.fc,.xd).is-on .ui--field :is(.fld,.fld__sweep,.fld__b,.ok){animation:6s var(--m-ease) -.3s infinite both}
+  .js :is(.fc,.xd).is-on .ui--field .fld{animation-name:ai-ring}
+  .js :is(.fc,.xd).is-on .ui--field .fld__sweep{animation-name:ai-sweep}
+  .js :is(.fc,.xd).is-on .ui--field .fld__b{animation-name:ai-glint}
+  .js :is(.fc,.xd).is-on .ui--field .ok{animation-name:ai-ok}
+  /* 6 marketing: the line draws over its own shade to a live dot; the bars grow with it */
+  .js :is(.fc,.xd).is-on .ui--chart :is(.spark__line,.spark__dot,.bars b){animation:7s var(--m-ease) -2.6s infinite both}
+  .js :is(.fc,.xd).is-on .ui--chart .spark__line{animation-name:mk-line}
+  .js :is(.fc,.xd).is-on .ui--chart .spark__dot{animation-name:mk-dot}
+  .js :is(.fc,.xd).is-on .ui--chart .bars b{animation-name:mk-bar;animation-delay:calc(-2.6s + var(--k) * 120ms)}
+  .js :is(.fc,.xd).is-on .spark__dot::after{animation:mk-ping 1.8s var(--m-out) infinite}
+  /* 7 products (home.js): the next product's photo fades over, its name and price roll in, its colour is picked */
   .js :is(.fc,.xd).is-on .stock i{animation:blink 1.6s ease-in-out 1s infinite}
-  .js .ppl li{opacity:0;transform:translate3d(0,10px,0)}
-  .js :is(.fc,.xd).is-on .ppl li{animation:rise .6s var(--m-out) calc(.15s + var(--k) * 120ms) forwards}
-  .js .code__d i::after{transform:scale(0)}
-  .js :is(.fc,.xd).is-on .code__d i::after{animation:code-d 4.5s var(--m-spring) infinite both;animation-delay:calc(.8s + var(--k) * 150ms)}
-  .js .url b::after{content:"";position:absolute;inset:0 -2px 0 0;background:#f4f6fa;border-left:2px solid var(--navy-600)}
-  .js :is(.fc,.xd).is-on .url b::after{animation:uncover 1.1s steps(19) .3s forwards}
-  .js :is(.fc,.xd).is-on .https{animation:rise .6s var(--m-spring) 1.6s forwards}
+  /* 8 team: the 2-step code types in again and again */
+  .js :is(.fc,.xd).is-on .code__d i::after{animation:code-d 5s var(--m-spring) infinite both;animation-delay:calc(-1.6s + var(--k) * 150ms)}
+  /* 9 domain: the free myaghaz.pk address rolls over to your own */
+  .js :is(.fc,.xd).is-on .url__r>span{animation:url-roll 7s var(--m-ease) infinite both}
 }
 @keyframes pop{to{opacity:1;transform:none}}
 @keyframes sec-hl{0%,14%{transform:translate3d(0,0,0)}20%,34%{transform:translate3d(0,100%,0)}40%,54%{transform:translate3d(0,200%,0)}60%,74%{transform:translate3d(0,300%,0)}80%,94%{transform:translate3d(0,400%,0)}100%{transform:translate3d(0,0,0)}}
 @keyframes phone-sc{0%,30%{transform:translate3d(0,0,0)}55%,80%{transform:translate3d(0,calc(-100% + 122.9cqw + 48px),0)}100%{transform:translate3d(0,0,0)}}
-@keyframes trk-fill{0%{transform:scaleX(0)}25%,37%{transform:scaleX(.3333)}60%,70%{transform:scaleX(.6667)}95%,100%{transform:scaleX(1)}}
-@keyframes trk-van{0%{transform:translate3d(0,0,0)}25%,37%{transform:translate3d(33.33%,0,0)}60%,70%{transform:translate3d(66.67%,0,0)}95%,100%{transform:translate3d(100%,0,0)}}
+@keyframes row-new{0%,30%{background:var(--navy-50)}100%{background:rgba(238,241,247,0)}}
+@keyframes trk-fill{0%,8%{transform:scaleX(0);opacity:1}20%,30%{transform:scaleX(.3333)}44%,54%{transform:scaleX(.6667)}68%,88%{transform:scaleX(1);opacity:1}95%{transform:scaleX(1);opacity:0}96%,100%{transform:scaleX(0);opacity:0}}
+@keyframes trk-van{0%{transform:translate3d(0,0,0);opacity:0}5%,8%{transform:translate3d(0,0,0);opacity:1}20%,30%{transform:translate3d(33.33%,0,0)}44%,54%{transform:translate3d(66.67%,0,0)}68%,88%{transform:translate3d(100%,0,0);opacity:1}95%,100%{transform:translate3d(100%,0,0);opacity:0}}
+@keyframes trk-i2{0%,18%{transform:scale(.7)}22%{transform:scale(1.18)}26%,92%{transform:none}97%,100%{transform:scale(.7)}}
+@keyframes trk-i3{0%,42%{transform:scale(.7)}46%{transform:scale(1.18)}50%,92%{transform:none}97%,100%{transform:scale(.7)}}
+@keyframes trk-i4{0%,66%{transform:scale(.7)}70%{transform:scale(1.18)}74%,92%{transform:none}97%,100%{transform:scale(.7)}}
+@keyframes trk-c2{0%,19%{opacity:1}21%,93%{opacity:0}96%,100%{opacity:1}}
+@keyframes trk-c3{0%,43%{opacity:1}45%,93%{opacity:0}96%,100%{opacity:1}}
+@keyframes trk-c4{0%,67%{opacity:1}69%,93%{opacity:0}96%,100%{opacity:1}}
+@keyframes trk-ok{0%,68%{transform:none}72%{transform:scale(1.3)}77%,100%{transform:none}}
+@keyframes ai-ring{0%,8%,56%,100%{box-shadow:inset 0 0 0 1px var(--line),0 0 0 0 rgba(47,111,219,0)}22%,40%{box-shadow:inset 0 0 0 1.5px rgba(47,111,219,.6),0 0 0 4px rgba(47,111,219,.12)}}
+@keyframes ai-sweep{0%,10%{opacity:0;transform:translate3d(-110%,0,0) skewX(-18deg)}12%{opacity:1}34%{opacity:1;transform:translate3d(320%,0,0) skewX(-18deg)}35%,100%{opacity:0;transform:translate3d(320%,0,0) skewX(-18deg)}}
+@keyframes ai-glint{0%,20%{background-position:100% 0}52%,100%{background-position:0 0}}
+@keyframes ai-ok{0%,46%{transform:none}52%{transform:translate3d(0,-3px,0)}60%,100%{transform:none}}
+@keyframes mk-line{0%{stroke-dashoffset:1;opacity:1}32%,86%{stroke-dashoffset:0;opacity:1}94%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes mk-dot{0%,28%{opacity:0;transform:scale(.3)}34%,86%{opacity:1;transform:none}94%,100%{opacity:0;transform:scale(.3)}}
+@keyframes mk-bar{0%{transform:scaleX(.3)}32%,86%{transform:none}97%,100%{transform:scaleX(.3)}}
+@keyframes mk-ping{0%{opacity:.55;transform:scale(.6)}100%{opacity:0;transform:scale(2.2)}}
 @keyframes tap{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:scale(2.4)}}
-@keyframes strike{to{text-decoration-color:#c2410c}}
-@keyframes sweep{0%{opacity:1;transform:translate3d(-110%,0,0) skewX(-18deg)}100%{opacity:1;transform:translate3d(320%,0,0) skewX(-18deg)}}
-@keyframes draw{to{stroke-dashoffset:0}}
 @keyframes grow{to{transform:none}}
-@keyframes zoom-in{from{transform:scale(1.14)}}
 @keyframes blink{50%{opacity:.25}}
-@keyframes code-d{0%{transform:scale(0)}8%,80%{transform:none}88%,100%{transform:scale(0)}}
-@keyframes uncover{to{transform:translate3d(100%,0,0);border-left-color:transparent}}
+@keyframes code-d{0%,6%{transform:scale(0)}14%,80%{transform:none}88%,100%{transform:scale(0)}}
+@keyframes url-roll{0%,40%{transform:none}48%,84%{transform:translate3d(0,-100%,0)}92%,100%{transform:none}}
 
 /* ---------- 4. made for Pakistan: 4 cards stack over each other as the page moves ---------- */
 .pk{background:var(--brown-50);padding-block:calc(var(--sec) + var(--r-xl)) var(--sec);margin-top:calc(-1 * var(--r-xl))}
@@ -828,38 +863,89 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
 .seg button{position:relative;z-index:1;min-height:38px;padding:0 16px;border-radius:999px;font:600 13.5px/1 var(--f);color:var(--muted);transition:color .35s}
 .seg button[aria-pressed=true]{color:#fff}
 .seg__th{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--n,2));border-radius:999px;background:var(--navy-900);transform:translate3d(calc(var(--i,0) * 100%),0,0);transition:transform .55s var(--m-out)}
-.browser{border-radius:22px;background:#fff;box-shadow:0 0 0 1px rgba(11,23,48,.08),0 50px 100px -40px rgba(11,23,48,.4);overflow:hidden}
+/* the demo store (image 84): a browser and a phone with the same store. Its hero is one grey cloth dyed in the store's
+   colour (soft-light over --t), so Try it recolours the fabric itself. The header stays; the page under it glides by
+   itself (home.js: WAAPI, off screen and under the pointer it waits). Nothing in it starts hidden. */
+.store{position:relative;padding-right:clamp(56px,5.6vw,108px)}
+.browser{position:relative;border-radius:22px;background:#fff;box-shadow:0 0 0 1px rgba(11,23,48,.08),0 50px 100px -40px rgba(11,23,48,.4);overflow:hidden}
 .browser__bar{display:flex;align-items:center;gap:7px;padding:12px 16px;background:#f2f4f7;border-bottom:1px solid var(--line)}
 .browser__bar i{width:11px;height:11px;border-radius:50%;background:#d3d8e0}
 .browser__url{display:inline-flex;align-items:center;gap:6px;margin-inline:auto;padding:6px 16px;border-radius:999px;background:#fff;font:500 12.5px/1 var(--f);color:#4a5262;transform:translateX(-22px)}
 .browser__url .ico{width:12px;height:12px;color:var(--green);stroke-width:2.4}
-.shop{--t:#112140;--r:12px;--hf:var(--f);color:var(--ink)}
+.shop{--t:#112140;--r:12px;--hf:var(--f);display:flex;flex-direction:column;background:#fff;color:var(--ink)}
 [data-tone=brown] .shop{--t:#63432a}[data-tone=green] .shop{--t:#166a3d}[data-tone=black] .shop{--t:#171717}
 [data-corner=square] .shop{--r:0px}
 [data-type=classic] .shop{--hf:Georgia,"Times New Roman",serif}
-.shop__ann{padding:9px;background:var(--t);color:#fff;text-align:center;font:500 12px/1.2 var(--f);transition:background-color .5s}
-.shop__hdr{display:flex;align-items:center;gap:16px;padding:15px 20px;border-bottom:1px solid var(--line)}
+.shop--web{height:clamp(440px,30vw,540px)}
+.shop__ann{flex:none;padding:8px;background:var(--t);color:#fff;text-align:center;font:500 11.5px/1.2 var(--f);transition:background-color .5s}
+.shop__hdr{flex:none;display:flex;align-items:center;gap:16px;padding:14px 22px;border-bottom:1px solid var(--line)}
 .shop__name{font:700 18px/1 var(--hf);letter-spacing:-.01em;color:var(--t);transition:color .5s}
-.shop__nav{display:flex;gap:16px;margin-inline:auto;font:500 12.5px/1 var(--f);color:#4a5262}
-.shop__hdr .ico{width:19px;height:19px}
-.shop__hero{display:grid;grid-template-columns:1fr 1.25fr;gap:16px;align-items:center;padding:18px 20px}
-.shop__copy{display:grid;gap:14px;justify-items:start}
-.shop__copy b{font:700 clamp(19px,2vw,28px)/1.1 var(--hf);letter-spacing:-.02em;color:var(--ink)}
-.shop__btn{display:inline-flex;padding:10px 16px;border-radius:var(--r);background:var(--t);color:#fff;font:600 12.5px/1 var(--f);transition:background-color .5s,border-radius .5s}
-.shop__ban{display:block;border-radius:var(--r);overflow:hidden;transition:border-radius .5s}
-.shop__ban img{width:100%;aspect-ratio:720/345;object-fit:cover}
-.shop__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:0 20px 18px}
-.shop__grid li{display:grid;gap:5px;font:500 12px/1.3 var(--f)}
-.shop__img{display:block;border-radius:var(--r);overflow:hidden;transition:border-radius .5s}
-.shop__img img{width:100%;aspect-ratio:1;object-fit:cover}
+.shop__nav{display:flex;gap:18px;margin-inline:auto;font:500 12.5px/1 var(--f);color:#4a5262}
+.shop__ic{display:flex;gap:12px}
+.shop__hdr .ico{width:18px;height:18px;color:var(--ink)}
+.shop__view{position:relative;flex:1;min-height:0;overflow:hidden}
+.shop__hero{position:relative;display:flex;align-items:flex-end;min-height:290px;margin:14px 14px 0;padding:28px;border-radius:var(--r);overflow:hidden;isolation:isolate;transition:border-radius .5s}
+.shop__cloth{position:absolute;inset:0;z-index:-1;background:var(--t);transition:background-color .6s}
+.shop__cloth img{width:100%;height:100%;object-fit:cover;mix-blend-mode:soft-light}
+.shop__cloth::after{content:"";position:absolute;inset:0;background:linear-gradient(70deg,rgba(0,0,0,.3),rgba(0,0,0,0) 62%)}
+.shop__copy{display:grid;gap:16px;justify-items:start;max-width:340px}
+.shop__copy b{font:700 clamp(26px,2.3vw,38px)/1.04 var(--hf);letter-spacing:-.025em;color:#fff}
+.shop__btn{display:inline-flex;padding:10px 18px;border-radius:var(--r);background:var(--t);color:#fff;font:600 12.5px/1 var(--f);transition:background-color .5s,color .5s,border-radius .5s}
+.shop__hero .shop__btn{background:#fff;color:var(--t)}
+.shop__btn--line{background:none;color:var(--t);box-shadow:inset 0 0 0 1.5px var(--t)}
+.shop__sec{padding:26px 22px 4px}
+.shop__h{display:flex;align-items:baseline;gap:14px;margin-bottom:14px}
+.shop__h b{font:700 19px/1.1 var(--hf);letter-spacing:-.01em;color:var(--ink)}
+.shop__h span{display:inline-flex;align-items:center;gap:5px;font:600 12px/1 var(--f);color:var(--t);transition:color .5s}
+.shop__h .ico{width:13px;height:13px}
+.shop__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.shop__grid li{display:grid;gap:4px;font:500 12px/1.3 var(--f)}
+.shop__img{display:block;margin-bottom:6px;border-radius:var(--r);overflow:hidden;background:#efece7;transition:border-radius .5s}
+.shop__img img{width:100%;aspect-ratio:4/5;object-fit:cover}
 .shop__grid b{font:600 13px/1.25 var(--hf);color:var(--ink)}
 .shop__grid span{color:var(--t);font-weight:600;transition:color .5s}
-.shop__foot{padding:11px 20px;border-top:1px solid var(--line);text-align:center;font:500 12px/1 var(--f);color:var(--muted)}
+.shop__ed{display:grid;grid-template-columns:1fr 1.15fr;gap:24px;align-items:center;margin:24px 22px 0;padding:14px;border-radius:calc(var(--r) + 6px);background:#f6f3ee;transition:border-radius .5s}
+.shop__edimg{display:block;border-radius:var(--r);overflow:hidden;transition:border-radius .5s}
+.shop__edimg img{width:100%;aspect-ratio:3/2;object-fit:cover}
+.shop__edtx{display:grid;gap:10px;justify-items:start}
+.shop__edtx b{font:700 24px/1.1 var(--hf);letter-spacing:-.02em;color:var(--ink)}
+.shop__edtx>span:not(.shop__btn){font:400 13px/1.45 var(--f);color:var(--muted)}
+.shop__foot{display:flex;align-items:center;gap:18px;margin-top:26px;padding:18px 22px;background:var(--t);color:rgba(255,255,255,.78);font:500 12px/1.2 var(--f);transition:background-color .5s}
+.shop__foot .shop__name{font-size:15px;color:#fff}
+/* the phone: the same store, its own size; it overlaps the browser on wide screens */
+.store__phone{position:absolute;right:0;bottom:-40px;z-index:2;width:204px;aspect-ratio:9/19;padding:7px;border-radius:32px;background:#0d1424;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 40px 80px -30px rgba(11,23,48,.6)}
+.store__scr{height:100%;border-radius:25px;overflow:hidden;background:#fff}
+.shop--app{height:100%}
+.shop--app .shop__ann{padding:16px 6px 5px;font-size:7.5px}
+.shop--app .shop__hdr{justify-content:space-between;gap:8px;padding:8px 10px}
+.shop--app .shop__name{font-size:11px}
+.shop--app .shop__hdr .ico{width:12px;height:12px}
+.shop--app .shop__hero{min-height:168px;margin:8px 8px 0;padding:12px}
+.shop--app .shop__copy{gap:9px}
+.shop--app .shop__copy b{font-size:17px}
+.shop--app .shop__btn{padding:6px 10px;font-size:8.5px}
+.shop--app .shop__sec{padding:14px 8px 2px}
+.shop--app .shop__h{justify-content:space-between;margin-bottom:8px}
+.shop--app .shop__h b{font-size:12px}
+.shop--app .shop__h span{font-size:8px}
+.shop--app .shop__h .ico{width:9px;height:9px}
+.shop--app .shop__grid{grid-template-columns:repeat(2,1fr);gap:8px}
+.shop--app .shop__grid li{gap:2px;font-size:8px}
+.shop--app .shop__grid b{font-size:8.5px}
+.shop--app .shop__img{margin-bottom:3px}
+.shop--app .shop__foot{flex-direction:column;align-items:flex-start;gap:6px;margin-top:14px;padding:12px 10px;font-size:7.5px}
+.shop--app .shop__foot .shop__name{font-size:10px}
+@media (max-width:1439.98px){.store__phone{zoom:.84}}
+@media (max-width:1199.98px){.store__phone{zoom:.74}}
+@media (max-width:1023.98px){.store{padding-right:0}.store__phone{display:none}}
 @media (prefers-reduced-motion:no-preference){
-  .js .browser:not(.is-in) .asm{opacity:0;transform:translate3d(0,18px,0)}
-  .js .browser .asm{transition:opacity .6s var(--m-ease) calc(.3s + var(--k) * 90ms),transform .9s var(--m-out) calc(.3s + var(--k) * 90ms)}
-  .js .browser.is-swap :is(.shop__name,.shop__copy b,.shop__grid b){animation:swap .45s var(--m-out)}
+  .js .store.is-swap :is(.shop__name,.shop__copy b,.shop__grid b,.shop__h b,.shop__edtx b){animation:swap .45s var(--m-out)}
+  /* the phone floats a little ahead of the page while it passes (scroll-linked, no zoom, no tilt) */
+  @supports (animation-timeline:view()){
+    .store__phone{animation:store-float linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+  }
 }
+@keyframes store-float{from{translate:0 46px}to{translate:0 -46px}}
 @keyframes swap{from{opacity:.15;transform:translate3d(0,4px,0)}}
 
 /* ---------- 6. pricing ---------- */
@@ -1232,7 +1318,7 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
   .brand__grid,.dev__grid,.asks__grid{grid-template-columns:1fr}
   .brand__grid{display:flex;flex-direction:column;align-items:flex-start;gap:18px}
   .brand__txt{display:contents}
-  .brand .browser{order:1;align-self:stretch;margin-block:10px 4px}
+  .brand .store{order:1;align-self:stretch;margin-block:10px 4px}
   .brand .try{order:2;max-width:none}
   .brand .more{order:3}
   .asks__head{position:static}
@@ -1254,9 +1340,13 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
   .phone__grid span{white-space:nowrap}
   .secs li{padding:7px 8px;font-size:11.5px}
   .shop__nav{display:none}
-  .shop__hero{grid-template-columns:1fr;padding:14px}
-  .shop__grid{grid-template-columns:repeat(2,1fr);padding:0 14px 14px}
+  .shop--web{height:470px}
   .shop__hdr{padding:12px 14px;justify-content:space-between}
+  .shop__hero{min-height:230px;margin:10px 10px 0;padding:18px}
+  .shop__sec{padding:20px 14px 2px}
+  .shop__grid{grid-template-columns:repeat(2,1fr)}
+  .shop__ed{grid-template-columns:1fr;gap:14px;margin:20px 14px 0;padding:10px}
+  .shop__foot{flex-direction:column;align-items:flex-start;gap:6px;padding:16px 14px}
   .try{padding:16px 14px 14px}
   .try__row{gap:8px}
   .seg button{padding:0 12px}

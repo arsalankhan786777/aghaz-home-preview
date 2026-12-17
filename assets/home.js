@@ -196,91 +196,153 @@
   }
 
   /* ---------- WhatsApp chats: message by message, quick, the store "typing…" in the bar first, the newest message
-     kept in view like the app, then the talk starts again while it stays on screen. With less motion every message
-     simply shows (aghaz.css) ---------- */
+     kept in view like the app, then the talk starts again while it stays on screen. The first message never leaves
+     (image 83: a chat is never empty); with less motion every message simply shows (aghaz.css) ---------- */
   const hooks = new Map();
+  const addHook = (host, f) => { if (!hooks.has(host)) hooks.set(host, []); hooks.get(host).push(f); };
   if (!calm) $$('[data-chat]').forEach(chat => {
     const host = chat.closest('[data-play]') || chat;
     const list = $('.wa__list', chat), body = $('.wa__body', chat), typ = $('.wa__typing', chat), st = $('.wa__who span', chat);
     const ms = $$('.wm', chat).map(el => ({ el, at: +el.dataset.at || 0, typing: +el.dataset.typing || 0, tap: +el.dataset.tap || 0, tp: $('.tap', el) }));
     const loop = +chat.dataset.loop || 0;
+    const first = ms[0];
+    if (first) first.el.classList.add('is-in', 'is-keep');
     let ts = [];
     const later = (f, t) => { ts.push(setTimeout(f, t)); };
     const status = t => { if (st && st.textContent !== t) st.textContent = t; };
     const show = foot => { const y = Math.min(0, body.clientHeight - 8 - foot); list.style.setProperty('--sy', y + 'px'); chat.classList.toggle('is-moved', y < 0); };
-    const reset = () => {
+    const home = () => (first ? show(first.el.offsetTop + first.el.offsetHeight) : list.style.setProperty('--sy', '0px'));
+    // snap: put back at once (off screen); else the later messages fade and the talk glides back to the first one
+    const reset = snap => {
       ts.forEach(clearTimeout); ts = [];
-      chat.classList.add('is-snap'); chat.classList.remove('is-typing', 'is-out', 'is-moved');
-      ms.forEach(m => { m.el.classList.remove('is-in', 'is-read'); if (m.tp) m.tp.classList.remove('is-tap'); });
-      status('online'); list.style.setProperty('--sy', '0px');
-      void list.offsetWidth; chat.classList.remove('is-snap');
+      if (snap) chat.classList.add('is-snap');
+      chat.classList.remove('is-typing', 'is-out');
+      ms.forEach((m, i) => { if (i) m.el.classList.remove('is-in', 'is-read'); if (m.tp) m.tp.classList.remove('is-tap'); });
+      status('online'); home();
+      if (snap) { void list.offsetWidth; chat.classList.remove('is-snap'); }
     };
-    const run = () => {
-      reset();
-      ms.forEach(m => {
+    const run = snap => {
+      reset(snap);
+      ms.forEach((m, i) => {
+        if (m.tap && m.tp) later(() => m.tp.classList.add('is-tap'), m.tap);
+        if (!i) return; // the first one is always there
         if (m.typing) later(() => {
           typ.style.setProperty('--ty', m.el.offsetTop + 'px');
           chat.classList.add('is-typing'); status('typing…'); show(m.el.offsetTop + typ.offsetHeight);
         }, m.at - m.typing);
-        if (m.tap && m.tp) later(() => m.tp.classList.add('is-tap'), m.tap);
         later(() => {
           chat.classList.remove('is-typing'); status('online');
           m.el.classList.add('is-in'); show(m.el.offsetTop + m.el.offsetHeight);
           if (m.el.classList.contains('wm--out')) later(() => m.el.classList.add('is-read'), 650);
         }, m.at);
       });
-      if (loop && ms.length) later(() => { chat.classList.add('is-out'); later(run, 400); }, ms[ms.length - 1].at + loop);
+      if (loop && ms.length > 1) later(() => { chat.classList.add('is-out'); later(() => run(false), 650); }, ms[ms.length - 1].at + loop);
     };
-    hooks.set(host, on => (on ? run() : reset()));
+    addHook(host, on => (on ? run(true) : reset(true)));
   });
-  const hook = (el, on) => { const h = hooks.get(el); if (h) h(on); };
+
+  /* ---------- the orders card is a live list (image 83): every few seconds a new order comes in at the top, the others
+     glide down one row and their status moves on (New, Confirmed, Shipped, Delivered); the oldest leaves at the foot.
+     The product card shows the next product: its photo fades over, its name and price roll in, its colour is picked.
+     Both start from their full first screen and stop where they are when their card goes away ---------- */
+  const roll = (el, put) => {
+    if (!el.animate) { put(); return; }
+    const a = el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translate3d(0,-45%,0)' }], { duration: 170, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+    a.onfinish = () => { put(); el.animate([{ opacity: 0, transform: 'translate3d(0,45%,0)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' }); a.cancel(); };
+  };
+  if (!calm) $$('.tick[data-feed]').forEach(ul => {
+    const host = ul.closest('[data-play]'); if (!host) return;
+    let pool = []; try { pool = JSON.parse(ul.dataset.feed); } catch (x) { return; }
+    if (!pool.length || ul.children.length < 2) return;
+    const ST = [['new', 'New'], ['ok', 'Confirmed'], ['ship', 'Shipped'], ['done', 'Delivered']];
+    let no = Math.max(...[...ul.children].map(li => +(($('b', li) || {}).textContent || '').replace(/\D/g, '') || 0)), p = 0, t = 0, busy = false;
+    const step = () => {
+      if (busy) return; busy = true;
+      const rows = [...ul.children], top = rows[0];
+      const li = top.cloneNode(true), [who, rs] = pool[p++ % pool.length];
+      $('b', li).textContent = '#' + (++no); $('span', li).textContent = who; $('em', li).textContent = rs;
+      const pill = $('i', li); pill.className = 'st st--new'; pill.textContent = 'New';
+      ul.style.height = ul.offsetHeight + 'px';
+      ul.prepend(li);
+      ul.style.setProperty('--h', li.offsetHeight + 'px');
+      ul.classList.add('is-step'); void ul.offsetWidth;
+      ul.classList.add('is-go'); li.classList.add('is-new');
+      rows.slice(0, ST.length - 1).forEach((r, k) => { const i = $('i', r), [c, s] = ST[Math.min(k + 1, ST.length - 1)]; setTimeout(() => roll(i, () => { i.className = 'st st--' + c; i.textContent = s; }), 260 + k * 90); });
+      setTimeout(() => {
+        rows.slice(ST.length - 1).forEach(r => r.remove());
+        ul.classList.remove('is-step', 'is-go'); ul.style.height = '';
+        busy = false;
+      }, 860);
+      setTimeout(() => li.classList.remove('is-new'), 2700);
+    };
+    const tick = () => { step(); t = setTimeout(tick, 2900); };
+    addHook(host, on => { clearTimeout(t); if (on) t = setTimeout(tick, 1200); });
+  });
+  if (!calm) $$('[data-prods]').forEach(box => {
+    const host = box.closest('[data-play]'); if (!host) return;
+    let names = []; try { names = JSON.parse(box.dataset.prods); } catch (x) { return; }
+    const phs = $$('.prod__ph img', box), dots = $$('.prod__dots i', box), nb = $('.prod__t b', box), pb = $('.prod__t span', box);
+    if (names.length < 2 || phs.length !== names.length) return;
+    let k = 0, t = 0;
+    const next = () => {
+      const o = k; k = (k + 1) % names.length;
+      phs[o].classList.remove('is-on'); phs[k].classList.add('is-on');
+      if (dots[o]) dots[o].classList.remove('is-on'); if (dots[k]) dots[k].classList.add('is-on');
+      roll(nb, () => { nb.textContent = names[k][0]; });
+      setTimeout(() => roll(pb, () => { pb.textContent = names[k][1]; }), 70);
+      t = setTimeout(next, 3000);
+    };
+    addHook(host, on => { clearTimeout(t); if (on) t = setTimeout(next, 1600); });
+  });
+  const hook = (el, on) => { const hs = hooks.get(el); if (hs) hs.forEach(f => f(on)); };
   // the features looks (feat-looks.js) play their own demos (data-play="own"), one at a time as the look shows it
   window.AghazDemos = { set: (el, on) => { if (!el || el.classList.contains('is-on') === on) return; el.classList.toggle('is-on', on); hook(el, on); } };
 
-  /* ---------- the little demos play while their panel or card is on screen, and rest while away. One starts once the
-     page rests (a short pause): a demo costs frames, and while the page moves the scroll comes first ---------- */
+  /* ---------- the little demos play while their panel or card is on screen (a quarter of it is enough), and rest
+     while away. With a mouse they start at once; on a phone once the page rests (a short pause): there a demo costs
+     frames, and while the page moves the scroll comes first ---------- */
   const plays = $$('[data-play]:not([data-play="own"])');
-  if (calm || !IO) { $$('.fc.rvz').forEach(c => c.classList.add('is-open')); plays.forEach(el => { el.classList.add('is-on'); hook(el, true); }); }
+  if (calm || !IO) plays.forEach(el => { el.classList.add('is-on'); hook(el, true); });
   else {
     const wait = new Set();
+    const start = el => { wait.delete(el); if (!el.classList.contains('is-on')) { el.classList.add('is-on'); hook(el, true); } };
     // at rest = 3 frames in a row with no scroll and at least 60 ms since the last one. A timer alone took a slow
     // phone's long frame for a rest and started demos mid-scroll; a moving page sends a scroll every frame.
     let raf = 0, quiet = 0, lastS = 0;
-    // a feature card plays only once its screen is open (below)
-    const apps = $$('.fc.rvz'), openAt = new Map();
-    const ready = el => !el.classList.contains('rvz') || performance.now() >= (openAt.get(el) || Infinity);
-    const go = () => wait.forEach(el => { if (!ready(el)) return; wait.delete(el); el.classList.add('is-on'); hook(el, true); });
-    const tick = () => { raf = 0; if (!wait.size) return; if (++quiet >= 3 && performance.now() - lastS >= 60) go(); else raf = requestAnimationFrame(tick); };
+    const tick = () => { raf = 0; if (!wait.size) return; if (++quiet >= 3 && performance.now() - lastS >= 60) [...wait].forEach(start); else raf = requestAnimationFrame(tick); };
     const later = () => { quiet = 0; lastS = performance.now(); if (!raf) raf = requestAnimationFrame(tick); };
     addEventListener('scroll', () => { if (wait.size) later(); }, { passive: true });
     const io = new IntersectionObserver(es => es.forEach(en => {
-      if (en.intersectionRatio >= .5) { if (!en.target.classList.contains('is-on')) { wait.add(en.target); later(); } }
-      else if (!en.isIntersecting) { wait.delete(en.target); if (en.target.classList.contains('is-on')) { en.target.classList.remove('is-on'); hook(en.target, false); } }
-    }), { threshold: [0, .5] });
+      const el = en.target;
+      if (en.intersectionRatio >= .25 || (en.isIntersecting && en.intersectionRect.height >= innerHeight * .4)) {
+        if (el.classList.contains('is-on') || wait.has(el)) return;
+        if (fine) start(el); else { wait.add(el); later(); }
+      } else if (!en.isIntersecting) { wait.delete(el); if (el.classList.contains('is-on')) { el.classList.remove('is-on'); hook(el, false); } }
+    }), { threshold: [0, .1, .25, .5] });
     plays.forEach(el => io.observe(el));
-
-    /* ---------- the feature cards' screens wake like an app's: once a good part of a card's screen is in view it lights up
-       and its content flows in (aghaz.css, scr-*). Cards of one row follow each other, left to right; then their demos
-       start (image 78: no zoom) ---------- */
-    const scr = el => $('.fc__demo', el);
-    const opens = new IntersectionObserver(es => {
-      const row = new Set();
-      es.forEach(en => {
-        const b = en.boundingClientRect;
-        if (openAt.has(en.target.parentElement) || en.intersectionRect.height < Math.min(b.height * .4, 190)) return;
-        apps.forEach(c => { if (!openAt.has(c) && Math.abs(scr(c).getBoundingClientRect().top - b.top) < 40) row.add(c); });
-      });
-      if (!row.size) return;
-      const list = [...row].map(c => ({ c, s: scr(c), x: c.offsetLeft })).sort((a, b) => a.x - b.x);
-      list.forEach(({ c, s }, o) => {
-        c.style.setProperty('--o', o);
-        c.classList.add('is-open'); opens.unobserve(s); openAt.set(c, performance.now() + 1150 + o * 110);
-        setTimeout(() => c.classList.add('is-done'), 1250 + o * 110); // the flow is over: its mask goes
-      });
-      setTimeout(later, 1170 + list.length * 110);
-    }, { threshold: [.1, .2, .3, .4, .5, .6, .7, .8, .9, 1], rootMargin: '0px 0px -4% 0px' });
-    apps.forEach(c => opens.observe(scr(c)));
   }
+
+  /* ---------- the feature cards: with a mouse, a soft light follows the pointer along their borders (aghaz.css) ---------- */
+  $$('.bento').forEach(b => {
+    if (calm || !fine) return;
+    const cs = $$(':scope > .fc', b);
+    let raf = 0, x = 0, y = 0, lit = false;
+    const paint = () => { raf = 0; cs.forEach(c => { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (x - r.left).toFixed(0) + 'px'); c.style.setProperty('--my', (y - r.top).toFixed(0) + 'px'); }); };
+    const ask = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    b.addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; ask(); }, { passive: true });
+    b.addEventListener('pointerenter', e => { lit = true; x = e.clientX; y = e.clientY; paint(); b.classList.add('is-lit'); });
+    b.addEventListener('pointerleave', () => { lit = false; b.classList.remove('is-lit'); });
+    addEventListener('scroll', () => { if (lit) ask(); }, { passive: true });
+  });
+
+  /* ---------- photos: each one shows a soft copy of itself until it arrives (build.py), and once the page has loaded
+     the rest are fetched in page order in quiet moments, so a fast scroll meets them ready (image 83) ---------- */
+  addEventListener('load', () => {
+    const c = navigator.connection;
+    if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
+    const go = () => $$('img[loading="lazy"]').forEach(im => { im.loading = 'eager'; });
+    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 1200);
+  }, { once: true });
 
   /* ---------- Pakistan stack: each card sinks back a little as the next one covers it ---------- */
   const cards = $$('[data-stk]');
@@ -438,6 +500,38 @@
       }, { threshold: .6 });
       io.observe(store);
     }
+  }
+
+  /* ---------- demo store: the page under its header glides by itself (top, New in, the end, back), the phone out of
+     step with the browser. It waits off screen and while the pointer is on it; calm: it stays at the top ---------- */
+  const glides = $$('[data-glide]'), storeBox = $('[data-store]');
+  if (glides.length && storeBox && !calm && IO && 'animate' in Element.prototype) {
+    const runs = glides.map((pg, k) => {
+      let a = null, on = false, held = false;
+      const sync = () => { if (a) { if (on && !held) a.play(); else a.pause(); } };
+      const make = () => {
+        const view = pg.parentElement, max = Math.max(0, pg.offsetHeight - view.clientHeight);
+        const sec = $('.shop__sec', pg), mid = Math.min(max, sec ? Math.max(0, sec.offsetTop - 4) : max / 2);
+        const t = a ? a.currentTime : k * 2600;
+        if (a) a.cancel();
+        const f = (y, offset) => ({ transform: `translate3d(0,${-y}px,0)`, offset, easing: 'cubic-bezier(.65,0,.35,1)' });
+        a = pg.animate([f(0, 0), f(0, .15), f(mid, .27), f(mid, .45), f(max, .59), f(max, .75), f(0, .9), f(0, 1)],
+          { duration: 18000, iterations: Infinity });
+        a.currentTime = t; a.pause(); sync();
+      };
+      return {
+        on(v) { on = v; if (v && !a) make(); else sync(); },
+        hold(v) { held = v; sync(); },
+        redo() { if (a) make(); }
+      };
+    });
+    new IntersectionObserver(([en]) => runs.forEach(r => r.on(en.isIntersecting)), { threshold: .2 }).observe(storeBox);
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+      storeBox.addEventListener('pointerenter', () => runs.forEach(r => r.hold(true)));
+      storeBox.addEventListener('pointerleave', () => runs.forEach(r => r.hold(false)));
+    }
+    let rz = 0;
+    addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => runs.forEach(r => r.redo()), 250); }, { passive: true });
   }
 
   /* ---------- pricing: hand-drawn arrows from each package down to its column in At a glance. Only where the packages

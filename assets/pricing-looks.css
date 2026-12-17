@@ -12,7 +12,7 @@
 .pl-pr--s .pl-cur{font-size:12px}
 .pl-pr--s .pl-v{font-size:19px;letter-spacing:-.02em}
 .pl-pr--s .pl-per{font-size:12px}
-.pl-subs{display:block;min-height:40px;font:400 13px/1.45 var(--f);color:var(--muted)}
+.pl-subs{display:block;min-height:calc(3 * 1.45em);font:400 13px/1.45 var(--f);color:var(--muted)}
 .pl-sub{display:grid;gap:2px}
 .pl .was{white-space:nowrap}
 .pl-badge{padding:6px 10px;border-radius:999px;background:var(--brown-50);color:var(--brown-600);font:600 11.5px/1 var(--f);white-space:nowrap}
@@ -133,6 +133,7 @@ th .ptw,.l4-l .ptw{display:flex;width:max-content}
 .l2-pr .pl-v{font-size:24px}
 .l2-pk .pl-pr,.l2-pk .pl-per{transition:color .35s}
 .l2-subs{display:none;min-height:0}
+.l2-ph__subs{display:none} /* phones: the picker is small chips, so the offer lines sit under the price here */
 .l2-pk[aria-checked=true] .l2-subs{display:block;color:rgba(255,255,255,.72)}
 .l2-pk[aria-checked=true] :is(.l2-pk__top b,.pl-pr){color:#fff}
 .l2-pk[aria-checked=true] .pl-per{color:rgba(255,255,255,.7)}
@@ -171,6 +172,7 @@ th .ptw,.l4-l .ptw{display:flex;width:max-content}
   .l2-pk .pl-badge{display:none}
   .l2-pr .pl-v{font-size:20px}
   .l2-pk[aria-checked=true] .l2-subs{display:none}
+  .l2-ph__subs{display:block;min-height:0;margin-top:8px}
   .l2-pk__dot{right:12px;width:18px;height:18px;margin-top:-9px}
   .l2-pk[aria-checked=true] .l2-pk__dot{box-shadow:inset 0 0 0 6px var(--brown-300)}
   .l2-groups{columns:1}
