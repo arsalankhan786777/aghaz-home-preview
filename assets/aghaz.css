@@ -1032,8 +1032,6 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
 .close{position:relative;overflow:clip;background:var(--brown-50);color:var(--navy-900);padding-block:var(--sec) calc(var(--sec) + var(--r-xl));text-align:center}
 .close__in{display:grid;justify-items:center;gap:22px}
 .close__stage{display:contents}
-.close__app{position:relative;z-index:1;display:grid;place-items:center;width:clamp(84px,7vw,108px);aspect-ratio:1;margin-bottom:8px}
-.close__app svg{width:54%;height:auto;fill:var(--navy-900)}
 .close__h{position:relative;z-index:1;font:800 clamp(48px,6.4vw,104px)/.98 var(--f);letter-spacing:-.05em;color:var(--navy-900)}
 .close__h .ln{display:block}
 .close__h .ln--tone{color:var(--brown-500)}
@@ -1058,8 +1056,7 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
 .nt--4{right:clamp(32px,6.4vw,128px);bottom:calc(9% + var(--r-xl));--r:-3deg;--y0:80px;--y1:-60px}
 @media (max-width:1199.98px){.nt{width:min(264px,25vw)}.nt__t span{font-size:12px}}
 @media (max-width:899.98px){
-  .close__stage{display:block;position:relative;width:min(100%,356px);height:204px;margin-bottom:4px}
-  .close__app{position:absolute;left:50%;top:50%;width:92px;margin:-46px 0 0 -46px}
+  .close__stage{display:block;position:relative;width:min(100%,356px);height:136px;margin-bottom:4px}
   .nt{width:258px;gap:10px;padding:10px 12px 10px 10px;border-radius:16px}
   .nt__i{width:34px;height:34px;border-radius:10px}
   .nt__i img,.nt__i .ico{width:19px;height:19px}
@@ -1072,11 +1069,9 @@ html.is-sbdrag{-webkit-user-select:none;user-select:none}
 @supports (animation-timeline:view()) and (animation-range:cover 0% cover 10%){
   @media (prefers-reduced-motion:no-preference){
     .js .close:not(.far){view-timeline:--close block}
-    .js .close:not(.far) .close__app{animation:app-in linear both;animation-timeline:--close;animation-range:entry 10% cover 42%}
     .js .close:not(.far) .nt{animation:nt-drift linear both;animation-timeline:--close;animation-range:cover 0% cover 100%}
   }
 }
-@keyframes app-in{from{scale:.45;rotate:-16deg}}
 @keyframes nt-drift{from{translate:0 var(--y0,60px)}to{translate:0 var(--y1,-60px)}}
 
 /* ---------- footer: a navy sheet over the close. One row (the logo, the lists, how to reach us), then the giant Aghaz
