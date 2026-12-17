@@ -195,7 +195,9 @@
     let vis = false, p = 0, open = null, wide = false, last = -2;
     const P = player(ui, v, {
       near: pht,
-      time: t => {
+      // with less motion the notes stay as the whole journey (below): they do not follow the film (Safari loads the
+      // film's first frame even with preload none, and its time 0 would clear them)
+      time: calm ? null : t => {
         let k = -1;
         for (let i = 0; i < ts.length; i++) if (t >= ts[i]) k = i;
         if (k === last) return;
