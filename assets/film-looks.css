@@ -133,7 +133,7 @@
 .js .pht__ui{inset:auto;left:50%;top:50%;width:var(--pwA,246px);height:var(--phA,480px);margin:calc(var(--phA,480px) / -2) 0 0 calc(var(--pwA,246px) / -2);border-radius:calc(var(--rs,30px) * var(--s0,1))}
 /* the notifications: the live order's journey, each one as the film reaches its moment */
 .fln{position:absolute;display:flex;align-items:center;gap:12px;width:min(300px,21vw);padding:13px 18px 13px 13px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(11,23,48,.06),0 24px 48px -22px rgba(11,23,48,.35);opacity:0;transform:translate3d(0,16px,0) scale(.94);transition:opacity .35s,transform .7s var(--m-spring)}
-.fln.is-on{opacity:1;transform:rotate(var(--r,0deg))}
+.fln.is-on{opacity:1;transform:none} /* straight (Arsalan, image 74: no tilt) */
 .fln__i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--navy-50);color:var(--navy-600)}
 .fln__i img,.fln__i .ico{width:22px;height:22px}
 .fln__i--img{overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px var(--line-sand)}
@@ -165,19 +165,19 @@
   .js .pht__notes{animation-name:pht-notes}
   /* wide: two rows beside the phone; the journey builds up and stays until the film starts again */
   .js .fln{top:auto;margin:0;width:min(300px,21vw);gap:12px;padding:13px 18px 13px 13px;border-radius:20px}
-  .js .fln.is-on:not(.is-now){opacity:1;transform:rotate(var(--r,0deg))}
+  .js .fln.is-on:not(.is-now){opacity:1;transform:none}
   .js .fln .fln__i{width:42px;height:42px;border-radius:12px}
   .js .fln .fln__i img,.js .fln .fln__i .ico{width:22px;height:22px}
   .js .fln .fln__t b{font-size:14.5px}
   .js .fln .fln__t span{font-size:13px}
   .js .fln:nth-child(odd){left:auto;right:calc(50% + var(--pwA,300px) / 2 + var(--gx,48px))}
   .js .fln:nth-child(even){left:calc(50% + var(--pwA,300px) / 2 + var(--gx,48px))}
-  .js .fln--1{top:15%;--r:-3deg;--gx:40px}
-  .js .fln--2{top:24%;--r:2.5deg;--gx:52px}
-  .js .fln--3{top:40%;--r:2deg;--gx:64px}
-  .js .fln--4{top:49%;--r:-2deg;--gx:36px}
-  .js .fln--5{top:65%;--r:-2.5deg;--gx:44px}
-  .js .fln--6{top:74%;--r:3deg;--gx:60px}
+  .js .fln--1{top:15%;--gx:40px}
+  .js .fln--2{top:24%;--gx:52px}
+  .js .fln--3{top:40%;--gx:64px}
+  .js .fln--4{top:49%;--gx:36px}
+  .js .fln--5{top:65%;--gx:44px}
+  .js .fln--6{top:74%;--gx:60px}
 }
 @keyframes pht-turn{0%,24%{transform:rotate(-90deg) scale(var(--s0))}28.00%{transform:rotate(-86.13deg) scale(min(calc(var(--s0) + (var(--s1) - var(--s0)) * 0.0430), calc(.9 / (var(--A) * 0.9977 + 0.0674)), calc(.9 / (0.0674 + 0.9977 / var(--A)))))}32.00%{transform:rotate(-75.94deg) scale(min(calc(var(--s0) + (var(--s1) - var(--s0)) * 0.1562), calc(.9 / (var(--A) * 0.9700 + 0.2430)), calc(.9 / (0.2430 + 0.9700 / var(--A)))))}36.00%{transform:rotate(-61.52deg) scale(min(calc(var(--s0) + (var(--s1) - var(--s0)) * 0.3164), calc(.9 / (var(--A) * 0.8790 + 0.4768)), calc(.9 / (0.4768 + 0.8790 / var(--A)))))}40.00%{transform:rotate(-45.00deg) scale(min(calc(var(--s0) + (var(--s1) - var(--s0)) * 0.5000), calc(.9 / (var(--A) * 0.7071 + 0.7071)), calc(.9 / (0.7071 + 0.7071 / var(--A)))))}44.00%{transform:rotate(-28.48deg) scale(min(calc(var(--s0) + (var(--s1) - var(--s0)) * 0.6836), calc(.9 / (var(--A) * 0.4768 + 0.8790)), calc(.9 / (0.8790 + 0.4768 / var(--A)))))}48.00%{transform:rotate(-14.06deg) scale(min(calc(var(--s0) + (var(--s1) - var(--s0)) * 0.8438), calc(.9 / (var(--A) * 0.2430 + 0.9700)), calc(.9 / (0.9700 + 0.2430 / var(--A)))))}52.00%{transform:rotate(-3.87deg) scale(min(calc(var(--s0) + (var(--s1) - var(--s0)) * 0.9570), calc(.9 / (var(--A) * 0.0674 + 0.9977)), calc(.9 / (0.9977 + 0.0674 / var(--A)))))}56.00%{transform:rotate(-0.00deg) scale(min(calc(var(--s0) + (var(--s1) - var(--s0)) * 1.0000), calc(.9 / (var(--A) * 0.0000 + 1.0000)), calc(.9 / (1.0000 + 0.0000 / var(--A)))))}60%{transform:rotate(0deg) scale(var(--s1));animation-timing-function:cubic-bezier(.45,0,.2,1)}88%,100%{transform:rotate(0deg) scale(1)}}
 @keyframes pht-film{0%,24%{transform:rotate(90deg) scale(calc(1.02 * max(1 / var(--A), var(--A))))}28.00%{transform:rotate(86.13deg) scale(calc(1.035 * max(0.0674 + 0.9977 / var(--A), 0.9977 * var(--A) + 0.0674)))}32.00%{transform:rotate(75.94deg) scale(calc(1.035 * max(0.2430 + 0.9700 / var(--A), 0.9700 * var(--A) + 0.2430)))}36.00%{transform:rotate(61.52deg) scale(calc(1.035 * max(0.4768 + 0.8790 / var(--A), 0.8790 * var(--A) + 0.4768)))}40.00%{transform:rotate(45.00deg) scale(calc(1.035 * max(0.7071 + 0.7071 / var(--A), 0.7071 * var(--A) + 0.7071)))}44.00%{transform:rotate(28.48deg) scale(calc(1.035 * max(0.8790 + 0.4768 / var(--A), 0.4768 * var(--A) + 0.8790)))}48.00%{transform:rotate(14.06deg) scale(calc(1.035 * max(0.9700 + 0.2430 / var(--A), 0.2430 * var(--A) + 0.9700)))}52.00%{transform:rotate(3.87deg) scale(calc(1.035 * max(0.9977 + 0.0674 / var(--A), 0.0674 * var(--A) + 0.9977)))}56.00%,100%{transform:rotate(0deg) scale(1)}}

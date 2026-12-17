@@ -212,13 +212,16 @@
   /* ---------- the little demos play while their panel or card is on screen, and rest while away. One starts once the
      page rests (a short pause): a demo costs frames, and while the page moves the scroll comes first ---------- */
   const plays = $$('[data-play]:not([data-play="own"])');
-  if (calm || !IO) plays.forEach(el => { el.classList.add('is-on'); hook(el, true); });
+  if (calm || !IO) { $$('.fc.rvz').forEach(c => c.classList.add('is-open')); plays.forEach(el => { el.classList.add('is-on'); hook(el, true); }); }
   else {
     const wait = new Set();
     // at rest = 3 frames in a row with no scroll and at least 60 ms since the last one. A timer alone took a slow
     // phone's long frame for a rest and started demos mid-scroll; a moving page sends a scroll every frame.
     let raf = 0, quiet = 0, lastS = 0;
-    const go = () => { wait.forEach(el => { el.classList.add('is-on'); hook(el, true); }); wait.clear(); };
+    // a feature card plays only once its screen is open (below)
+    const apps = $$('.fc.rvz'), openAt = new Map();
+    const ready = el => !el.classList.contains('rvz') || performance.now() >= (openAt.get(el) || Infinity);
+    const go = () => wait.forEach(el => { if (!ready(el)) return; wait.delete(el); el.classList.add('is-on'); hook(el, true); });
     const tick = () => { raf = 0; if (!wait.size) return; if (++quiet >= 3 && performance.now() - lastS >= 60) go(); else raf = requestAnimationFrame(tick); };
     const later = () => { quiet = 0; lastS = performance.now(); if (!raf) raf = requestAnimationFrame(tick); };
     addEventListener('scroll', () => { if (wait.size) later(); }, { passive: true });
@@ -227,6 +230,26 @@
       else if (!en.isIntersecting) { wait.delete(en.target); if (en.target.classList.contains('is-on')) { en.target.classList.remove('is-on'); hook(en.target, false); } }
     }), { threshold: [0, .5] });
     plays.forEach(el => io.observe(el));
+
+    /* ---------- the feature cards open like apps: once a good part of a card's screen is in view its icon is pressed and
+       opens (aghaz.css, app-*). Cards of one row open one after another, left to right; then their demos start ---------- */
+    const scr = el => $('.fc__demo', el);
+    const opens = new IntersectionObserver(es => {
+      const row = new Set();
+      es.forEach(en => {
+        const b = en.boundingClientRect;
+        if (openAt.has(en.target.parentElement) || en.intersectionRect.height < Math.min(b.height * .4, 190)) return;
+        apps.forEach(c => { if (!openAt.has(c) && Math.abs(scr(c).getBoundingClientRect().top - b.top) < 40) row.add(c); });
+      });
+      if (!row.size) return;
+      const list = [...row].map(c => { const s = scr(c); return { c, s, x: c.offsetLeft, k: s.firstElementChild.offsetWidth * .7 / Math.max(s.offsetWidth, s.offsetHeight) }; }).sort((a, b) => a.x - b.x);
+      list.forEach(({ c, s, k }, o) => {
+        c.style.setProperty('--ks', k.toFixed(4)); c.style.setProperty('--o', o);
+        c.classList.add('is-open'); opens.unobserve(s); openAt.set(c, performance.now() + 700 + o * 120);
+      });
+      setTimeout(later, 720 + list.length * 120);
+    }, { threshold: [.1, .2, .3, .4, .5, .6, .7, .8, .9, 1], rootMargin: '0px 0px -4% 0px' });
+    apps.forEach(c => opens.observe(scr(c)));
   }
 
   /* ---------- Pakistan stack: each card sinks back a little as the next one covers it ---------- */
@@ -553,20 +576,6 @@
     new IntersectionObserver(([en]) => { past = !en.isIntersecting && en.boundingClientRect.top < 0; barSync(); }).observe(heroCta);
     const io = new IntersectionObserver(es => { es.forEach(en => (en.isIntersecting ? near.add(en.target) : near.delete(en.target))); barSync(); });
     [$('.close'), $('[data-foot]')].forEach(el => el && io.observe(el));
-  }
-
-  /* ---------- desktop: the dashboard frame leans a little towards the pointer ---------- */
-  const tilt = $('[data-tilt]'), stage = $('.hero__stage');
-  if (tilt && stage && fine && !calm) {
-    let rq = 0, tx = 0, ty = 0;
-    const put = () => { rq = 0; tilt.style.setProperty('--tx', tx.toFixed(2) + 'deg'); tilt.style.setProperty('--ty', ty.toFixed(2) + 'deg'); };
-    stage.addEventListener('pointermove', e => {
-      const r = stage.getBoundingClientRect();
-      tx = (clamp((e.clientX - r.left) / r.width) - .5) * 5;
-      ty = (clamp((e.clientY - r.top) / r.height) - .5) * -4;
-      if (!rq) rq = requestAnimationFrame(put);
-    });
-    stage.addEventListener('pointerleave', () => { tx = ty = 0; if (!rq) rq = requestAnimationFrame(put); });
   }
 
   remeasure();
