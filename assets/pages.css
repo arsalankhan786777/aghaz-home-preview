@@ -231,8 +231,6 @@
   .js .steps.is-in::after{transform:none}
   .js .steps:not(.is-in) .st{translate:0 28px}
   .js .steps.is-in .st{animation:rv-up .8s var(--m-out) calc(var(--k) * 160ms) backwards}
-  .js .steps:not(.is-in) .st__n{scale:.6}
-  .js .steps.is-in .st__n{transition:scale .7s var(--m-spring) calc(var(--k) * 380ms + .2s)}
 }
 @media (max-width:759.98px){
   .steps{grid-template-columns:minmax(0,1fr);gap:26px}
