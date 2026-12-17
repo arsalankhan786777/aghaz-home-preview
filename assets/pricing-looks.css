@@ -243,7 +243,9 @@ th .ptw,.l4-l .ptw{display:flex;width:max-content}
 .l4-stage{padding-block:var(--sec)}
 .l4{position:relative}
 .l4-sc{padding-top:12px}
-.l4-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) repeat(5,minmax(0,1fr));grid-template-rows:repeat(var(--rows),auto);column-gap:10px}
+/* the label column is never under 284px, so the longest label ("Aghaz commission on your sales" + its i, bold) stays on
+   one line (his 17 Dec ask); the row lines are a step darker than the page lines so they show (his "lines not visible") */
+.l4-grid{position:relative;display:grid;grid-template-columns:minmax(284px,1.3fr) repeat(5,minmax(0,1fr));grid-template-rows:repeat(var(--rows),auto);column-gap:10px}
 .l4-r{display:contents}
 .l4-x{position:relative;z-index:1;grid-row:var(--r);display:flex;align-items:center;min-height:48px;padding:11px 14px;transition:background-color .2s}
 .l4-l,.l4-g,.l4-corner{grid-column:1}
@@ -258,9 +260,9 @@ th .ptw,.l4-l .ptw{display:flex;width:max-content}
 :is(.l4-h,.l4-card).is-pop :is(.pl-per,.pl-subs){color:rgba(255,255,255,.7)}
 :is(.l4-h,.l4-card).is-pop .was b{color:var(--brown-200)}
 .l4-go{width:100%;margin-top:auto;min-height:42px;padding:0 10px;font-size:14px;white-space:nowrap}
-.l4-l{flex-direction:column;align-items:flex-start;justify-content:center;font:500 14px/1.4 var(--f);color:var(--ink);border-bottom:1px solid var(--line-sand)}
-.l4-v{justify-content:center;text-align:center;font:500 14px/1.35 var(--f);color:#2a313d;border-bottom:1px solid var(--line)}
-.l4-v[data-c="2"]{color:#fff;border-bottom-color:rgba(255,255,255,.09)}
+.l4-l{flex-direction:column;align-items:flex-start;justify-content:center;font:500 14px/1.4 var(--f);color:var(--ink);border-bottom:1px solid #dacbb9}
+.l4-v{justify-content:center;text-align:center;font:500 14px/1.35 var(--f);color:#2a313d;border-bottom:1px solid #d3d8e1}
+.l4-v[data-c="2"]{color:#fff;border-bottom-color:rgba(255,255,255,.2)}
 .l4-r:last-child>.l4-x{border-bottom:0}
 /* each group's title: its own icon (no tile, his 17 Dec ask), then the name */
 .l4-g{gap:12px;padding-top:34px;padding-bottom:12px;font:700 17px/1.2 var(--f);letter-spacing:-.01em;color:var(--navy-900)}
@@ -303,7 +305,7 @@ th .ptw,.l4-l .ptw{display:flex;width:max-content}
 .l4-mini__go{width:100%;min-height:34px;padding:0 10px;font-size:13px;white-space:nowrap}
 @media (min-width:1280px){
   .l4-mini{position:sticky;top:calc(var(--hdr-h) + 8px);z-index:6;display:block;height:0}
-  .l4-mini__in{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(5,minmax(0,1fr));column-gap:10px;margin-inline:-8px;padding:8px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px var(--line-sand),0 22px 44px -26px rgba(11,23,48,.4);opacity:0;visibility:hidden;transform:translate3d(0,-12px,0);transition:opacity .25s,transform .45s var(--m-out),visibility 0s .45s}
+  .l4-mini__in{display:grid;grid-template-columns:minmax(284px,1.3fr) repeat(5,minmax(0,1fr));column-gap:10px;margin-inline:-8px;padding:8px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px var(--line-sand),0 22px 44px -26px rgba(11,23,48,.4);opacity:0;visibility:hidden;transform:translate3d(0,-12px,0);transition:opacity .25s,transform .45s var(--m-out),visibility 0s .45s}
   .l4.is-mini .l4-mini__in{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .45s var(--m-out)}
 }
 @media (min-width:1280px) and (max-width:1399.98px){.l4-mini__l .seg{display:none}.l4-mini__t{display:block}}
@@ -335,7 +337,7 @@ th .ptw,.l4-l .ptw{display:flex;width:max-content}
   .l4-sc{max-width:820px;margin-inline:auto;padding-top:0}
   .l4-grid{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);column-gap:0}
   .l4-col,.l4-r--h,.l4-gx{display:none}
-  .l4-grid .l4-v{display:none;grid-column:2;justify-content:flex-end;padding-inline:10px 2px;text-align:right;font-weight:600;color:var(--navy-900);border-bottom-color:var(--line-sand)}
+  .l4-grid .l4-v{display:none;grid-column:2;justify-content:flex-end;padding-inline:10px 2px;text-align:right;font-weight:600;color:var(--navy-900);border-bottom-color:#dacbb9}
   .l4[data-show="0"] .l4-v[data-c="0"],.l4[data-show="1"] .l4-v[data-c="1"],.l4[data-show="2"] .l4-v[data-c="2"],.l4[data-show="3"] .l4-v[data-c="3"],.l4[data-show="4"] .l4-v[data-c="4"]{display:flex}
   .pl--4 .l4-v[data-c="2"] .no{background:#f1f2f5;color:#7a8394}
   .l4-g{grid-column:1/-1;padding-inline:2px}
